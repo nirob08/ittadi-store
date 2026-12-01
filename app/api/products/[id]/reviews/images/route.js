@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import { customerFromRequest } from '@/lib/customer-auth';
-import Order from '@/models/Order';
 import Product from '@/models/Product';
 import Review from '@/models/Review';
 import { detectProductImageType, productImageExtension, productMediaBucket } from '@/lib/product-media';
@@ -19,22 +18,12 @@ export async function POST(request, { params }) {
   try {
     const customer = await customerFromRequest(request);
     if (!customer) {
-      return NextResponse.json({ error: 'Sign in with the account that placed the delivered order to upload review photos.' }, { status: 401 });
+      return NextResponse.json({ error: 'Sign in to upload review photos.' }, { status: 401 });
     }
 
     await dbConnect();
-    const [product, deliveredOrder] = await Promise.all([
-      Product.exists({ _id: id }),
-      Order.exists({
-        customerId: customer._id,
-        status: 'Delivered',
-        items: { $elemMatch: { productId: id } },
-      }),
-    ]);
+    const product = await Product.exists({ _id: id });
     if (!product) return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
-    if (!deliveredOrder) {
-      return NextResponse.json({ error: 'Review photos are available after this product is delivered to you.' }, { status: 403 });
-    }
     if (await Review.exists({ customerId: customer._id, productId: id })) {
       return NextResponse.json({ error: 'You have already reviewed this product.' }, { status: 409 });
     }
@@ -108,7 +97,7 @@ export async function DELETE(request, { params }) {
   try {
     const customer = await customerFromRequest(request);
     if (!customer) {
-      return NextResponse.json({ error: 'Sign in with the account that placed the delivered order to manage review photos.' }, { status: 401 });
+      return NextResponse.json({ error: 'Sign in to manage review photos.' }, { status: 401 });
     }
 
     await dbConnect();

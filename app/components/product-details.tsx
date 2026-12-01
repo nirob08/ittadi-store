@@ -592,7 +592,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
               </span>
               <h2 className="mt-1.5 font-serif text-2xl sm:text-3xl">Ratings &amp; reviews</h2>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">{reviewSummary.count} verified review(s)</p>
+            <p className="text-xs text-[var(--text-muted)]">{reviewSummary.count} customer review(s)</p>
           </div>
 
           {reviewError && (
@@ -634,8 +634,11 @@ export default function ProductDetails({ productId }: { productId: string }) {
                 onChange={(event) => setReviewComment(event.target.value)}
                 rows={3}
                 className="mt-3 w-full resize-y rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none transition focus:border-[#c8ad74] sm:text-sm"
-                placeholder="Share your experience (after delivery)"
+                placeholder="Share your experience with this product"
               />
+              <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
+                You can review this product before or after delivery. Sign in to submit your review.
+              </p>
 
               <div className="mt-4">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[#c8ad74]">
@@ -677,13 +680,13 @@ export default function ProductDetails({ productId }: { productId: string }) {
                   disabled={reviewSubmitting || reviewImageUploading || Boolean(removingReviewImage)}
                   className="rounded-full bg-[#211f1a] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf9f4] transition hover:bg-[#3a352b] disabled:opacity-50 dark:bg-[#d8c39b] dark:text-[#211f1a]"
                 >
-                  {reviewSubmitting ? 'Submitting…' : 'Submit verified review'}
+                  {reviewSubmitting ? 'Submitting…' : 'Submit review'}
                 </button>
                 <Link
                   href="/account"
                   className="text-xs font-semibold text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--text-primary)]"
                 >
-                  Sign in to account
+                  Open customer account
                 </Link>
               </div>
             </form>
@@ -692,7 +695,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {reviews.length === 0 && !reviewError && (
               <p className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs text-[var(--text-secondary)]">
-                Be the first to share feedback after your order is delivered.
+                Be the first to share feedback about this product.
               </p>
             )}
             {reviews.map((review) => (
@@ -726,7 +729,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
                   </div>
                 )}
                 <p className="mt-2 text-[10px] text-[var(--text-muted)]">
-                  Verified purchase · {new Date(review.createdAt).toLocaleDateString()}
+                  {review.verifiedPurchase ? 'Verified purchase' : 'Customer review'} · {new Date(review.createdAt).toLocaleDateString()}
                 </p>
               </article>
             ))}

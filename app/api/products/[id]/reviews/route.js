@@ -39,7 +39,7 @@ export async function GET(_request, { params }) {
         images: review.images || [],
         createdAt: review.createdAt,
         customerName: review.customerId?.name || 'Customer',
-        verifiedPurchase: true,
+        verifiedPurchase: review.verifiedPurchase ?? Boolean(review.orderId),
       })),
       summary,
     });
@@ -90,18 +90,17 @@ export async function POST(request, { params }) {
 
   try {
     const customer = await customerFromRequest(request);
-    if (!customer) return NextResponse.json({ error: 'Sign in with the account that placed the delivered order to review this item.' }, { status: 401 });
+    if (!customer) return NextResponse.json({ error: 'Sign in to submit a review.' }, { status: 401 });
     await dbConnect();
-    const product = await Product.exists({ _id: id });
+    const [product, deliveredOrder] = await Promise.all([
+      Product.exists({ _id: id }),
+      Order.findOne({
+        customerId: customer._id,
+        status: 'Delivered',
+        items: { $elemMatch: { productId: id } },
+      }).select('_id').lean(),
+    ]);
     if (!product) return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
-    const deliveredOrder = await Order.findOne({
-      customerId: customer._id,
-      status: 'Delivered',
-      items: { $elemMatch: { productId: id } },
-    }).select('_id').lean();
-    if (!deliveredOrder) {
-      return NextResponse.json({ error: 'A review is available after this product is delivered to you.' }, { status: 403 });
-    }
 
     const bucket = productMediaBucket();
     for (const imageId of imageIds) {
@@ -118,7 +117,8 @@ export async function POST(request, { params }) {
     const review = await Review.create({
       productId: id,
       customerId: customer._id,
-      orderId: deliveredOrder._id,
+      orderId: deliveredOrder?._id,
+      verifiedPurchase: Boolean(deliveredOrder),
       rating,
       comment,
       images,
@@ -132,7 +132,7 @@ export async function POST(request, { params }) {
         images: review.images || [],
         createdAt: review.createdAt,
         customerName: customer.name,
-        verifiedPurchase: true,
+        verifiedPurchase: review.verifiedPurchase,
       },
       summary: await reviewSummary(review.productId),
     }, { status: 201 });

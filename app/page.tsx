@@ -457,39 +457,6 @@ export default function Home() {
 
   return (
     <div className="storefront-shell min-h-screen w-full overflow-x-hidden bg-[var(--bg-page)] text-[var(--text-primary)] selection:bg-[#c9b07a] selection:text-[#14241c]">
-      {/* Top Concierge Bar */}
-      <div className="announcement-bar flex w-full flex-wrap items-center justify-between gap-2 border-b border-[#c9b07a]/15 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#f3efe6] sm:px-8 lg:px-14">
-        <a
-          className="truncate transition hover:text-[#e5d2ac]"
-          href="https://wa.me/880153410524?text=Assalamu%20alaikum%2C%20I%20would%20like%20to%20place%20an%20order."
-          target="_blank"
-          rel="noreferrer"
-        >
-          WhatsApp · +880 1534-10524
-        </a>
-        <div className="hidden items-center gap-2.5 sm:flex">
-          <span className="hidden text-[#d9c7a6]/85 sm:inline">Nationwide Dispatch</span>
-          <a
-            aria-label="Ittadi on Facebook"
-            className="rounded-full p-1 text-white/80 transition hover:bg-white/10 hover:text-white"
-            href={process.env.NEXT_PUBLIC_FACEBOOK_URL || 'https://www.facebook.com/ittadi4u'}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <FacebookIcon />
-          </a>
-          <a
-            aria-label="Ittadi on Instagram"
-            className="rounded-full p-1 text-white/80 transition hover:bg-white/10 hover:text-white"
-            href={process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/ittadi4u/'}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <InstagramIcon />
-          </a>
-        </div>
-      </div>
-
       {/* Sticky Header */}
       <header className="glass-nav sticky top-0 z-30 border-b backdrop-blur-xl backdrop-saturate-150">
         <div
@@ -750,24 +717,20 @@ export default function Home() {
 
       <main>
         {/* Hero Section */}
-        <section className="hero-stage relative isolate overflow-hidden border-b border-[#c9b07a]/20 text-[#fbf8f1]">
-          <div className="hero-glow hero-glow-a" />
-          <div className="hero-glow hero-glow-b" />
-          <div className="hero-grid-pattern" />
-
+        <section className="hero-stage relative isolate overflow-hidden">
           <div className="relative z-10 grid w-full items-center gap-8 px-4 py-6 sm:gap-12 sm:px-10 sm:py-14 lg:min-h-[640px] lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:px-14 lg:py-20">
             {/* Mobile Compact Editorial Banner */}
-            <div className="relative overflow-hidden rounded-3xl border border-[#c9b07a]/25 bg-[#201e1a]/90 text-white shadow-[0_24px_55px_-20px_rgba(0,0,0,0.5)] lg:hidden">
-              <div className="grid grid-cols-[1.15fr_0.85fr] items-center">
+            <div className="relative overflow-hidden rounded-3xl lg:hidden">
+              <div className="grid grid-cols-[1.15fr_0.85fr] items-center gap-3">
                 <div className="p-5 sm:p-7">
-                  <span className="inline-block rounded-full border border-[#c9b07a]/35 bg-[#c9b07a]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#e5d2ac]">
+                  <span className="inline-block text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--text-muted)]">
                     Ittadi Edition
                   </span>
-                  <h1 className="hero-title mt-3 font-serif text-2xl font-normal leading-tight text-white sm:text-4xl">
+                  <h1 className="hero-title mt-3 font-serif text-2xl font-normal leading-tight sm:text-4xl">
                     Timeless objects,
-                    <span className="block italic text-[#e5d2ac]">crafted for living.</span>
+                    <span className="block italic">crafted for living.</span>
                   </h1>
-                  <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-white/75 sm:text-xs">
+                  <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-[var(--text-secondary)] sm:text-xs">
                     Warm lighting, refined accents, and thoughtful everyday pieces.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -781,29 +744,29 @@ export default function Home() {
                       href="https://wa.me/880153410524?text=Assalamu%20alaikum%2C%20I%20would%20like%20to%20place%20an%20order."
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-white/25 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/90 transition hover:bg-white/10"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#211f1a] px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#fbf8f1] transition hover:bg-[#38342d]"
                     >
-                      WhatsApp
+                      Order via WhatsApp
                     </a>
+                    <SocialLinks className="gap-1" />
                   </div>
                 </div>
 
-                <div className="relative h-full min-h-[196px] overflow-hidden bg-[#302c24] sm:min-h-[240px]">
+                <div className="relative h-full min-h-[196px] overflow-hidden rounded-[1.35rem] border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] shadow-[0_12px_30px_rgba(18,17,15,0.12)] sm:min-h-[240px]">
                   {featuredLead?.image ? (
                     <img
                       key={featuredLead._id}
                       src={featuredLead.image}
                       alt={featuredLead.name}
-                      className="hero-feature-image h-full w-full object-cover"
+                      className="hero-feature-image h-full w-full rounded-[1.3rem] object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center p-4 text-center font-serif italic text-lg text-[#e5d2ac]">
+                    <div className="flex h-full w-full items-center justify-center p-4 text-center font-serif italic text-lg text-[var(--text-primary)]">
                       Curated Living
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#201e1a]/60 via-transparent to-transparent" />
                   {featuredProducts.length > 1 && (
-                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full border border-white/15 bg-[#201e1a]/65 px-1.5 py-1 backdrop-blur-md" role="group" aria-label="Featured products">
+                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-[#201e1a]/65 px-1.5 py-1 backdrop-blur-md" role="group" aria-label="Featured products">
                       {featuredProducts.map((product, index) => (
                         <button
                           key={product._id}
@@ -824,7 +787,7 @@ export default function Home() {
 
             {/* Desktop Editorial Typography */}
             <div className="hidden max-w-2xl lg:block">
-              <div className="hero-eyebrow inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.26em]">
+              <div className="hero-eyebrow inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[0.26em]">
                 <Sparkles size={13} className="text-[#d9c7a6]" />
                 <span>Curated Objects for Quiet Spaces</span>
               </div>
@@ -840,24 +803,18 @@ export default function Home() {
 
               <div className="mt-9 flex flex-row items-center gap-3.5">
                 <a
-                  href="#products"
-                  className="hero-primary-cta inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-[0.18em] transition hover:bg-[#efe3cb]"
-                >
-                  <span>View the Edition</span>
-                  <ArrowRight size={15} />
-                </a>
-                <a
                   href="https://wa.me/880153410524?text=Assalamu%20alaikum%2C%20I%20would%20like%20to%20place%20an%20order."
                   target="_blank"
                   rel="noreferrer"
-                  className="hero-secondary-cta inline-flex items-center justify-center gap-2 rounded-full border border-[#d9c7a6]/35 bg-white/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf8f1] backdrop-blur-sm transition hover:bg-white/12"
+                  className="hero-secondary-cta inline-flex items-center justify-center gap-2 rounded-full bg-[#211f1a] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf8f1] transition hover:bg-[#38342d]"
                 >
                   <Phone size={14} />
                   <span>Order via WhatsApp</span>
                 </a>
+                <SocialLinks className="gap-1.5" />
               </div>
 
-              <div className="mt-11 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/15 pt-6 text-[11px] uppercase tracking-[0.18em] text-[#d9c7a6]/85">
+              <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3 text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
                 <span>01 / Warm Lighting &amp; Decor</span>
                 <span>02 / Thoughtful Gifting</span>
                 <span>03 / Across Bangladesh</span>
@@ -866,27 +823,27 @@ export default function Home() {
 
             {/* Desktop Featured Showcase Card */}
             <div className="hero-showcase relative mx-auto hidden w-full max-w-[27rem] lg:block">
-              <div className="rounded-[1.75rem] border border-[#d9c7a6]/30 bg-[#201e1a]/75 p-2.5 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.65)]">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.3rem] bg-[#2a2722]">
+              <div className="overflow-hidden rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 shadow-[0_24px_70px_-24px_rgba(18,17,15,0.28)]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.3rem] border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)]">
                   {featuredLead?.image ? (
                     <img
                       key={featuredLead._id}
                       src={featuredLead.image}
                       alt={featuredLead.name}
-                      className="hero-feature-image h-full w-full object-cover transition duration-700 hover:scale-[1.03]"
+                      className="hero-feature-image h-full w-full rounded-[1.2rem] object-cover transition duration-700 hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-[#2a2722] p-8 text-center">
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--bg-surface-soft)] p-8 text-center">
                       <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#d9c7a6]">
                         ITTADI ARCHIVE
                       </span>
-                      <span className="mt-3 font-serif text-3xl italic text-[#fbf8f1]">
+                      <span className="mt-3 font-serif text-3xl italic text-[var(--text-primary)]">
                         Quietly refined
                       </span>
                     </div>
                   )}
 
-                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-xl border border-[#d9c7a6]/25 bg-[#201e1a]/90 px-4 py-3 text-[#fbf8f1] backdrop-blur-md">
+                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-xl border border-white/10 bg-[#201e1a]/90 px-4 py-3 text-[#fbf8f1] shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-md">
                     <div className="min-w-0">
                       <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#d9c7a6]">
                         Selected Piece
@@ -1676,7 +1633,7 @@ function BrandMark() {
 
 function FacebookIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[14px] w-[14px]" fill="currentColor">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
       <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z" />
     </svg>
   );
@@ -1687,7 +1644,7 @@ function InstagramIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-[14px] w-[14px]"
+      className="h-5 w-5"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -1696,5 +1653,30 @@ function InstagramIcon() {
       <circle cx="12" cy="12" r="4" />
       <circle cx="17.7" cy="6.7" r="0.8" fill="currentColor" stroke="none" />
     </svg>
+  );
+}
+
+function SocialLinks({ className = '' }: { className?: string }) {
+  return (
+    <div className={`inline-flex shrink-0 items-center ${className}`}>
+      <a
+        aria-label="Ittadi on Facebook"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-gold-soft)] text-[var(--text-primary)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-gold)] hover:text-[var(--ink-900)] hover:shadow-md active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
+        href={process.env.NEXT_PUBLIC_FACEBOOK_URL || 'https://www.facebook.com/ittadi4u'}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <FacebookIcon />
+      </a>
+      <a
+        aria-label="Ittadi on Instagram"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-gold-soft)] text-[var(--text-primary)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-gold)] hover:text-[var(--ink-900)] hover:shadow-md active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
+        href={process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/ittadi4u/'}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <InstagramIcon />
+      </a>
+    </div>
   );
 }

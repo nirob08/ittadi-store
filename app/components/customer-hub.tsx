@@ -961,7 +961,7 @@ function CustomerHub({
                 </div>
               ))}
             </div>
-            {order.status === 'Delivered' && order.items.some((item) => item.productId) && (
+            {order.items.some((item) => item.productId) && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {order.items.filter((item) => item.productId).map((item, index) => (
                   item.reviewed ? (

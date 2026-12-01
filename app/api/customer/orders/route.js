@@ -52,7 +52,7 @@ export async function GET(request) {
           })),
         };
       }),
-    });
+    }, { headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } });
   } catch (error) {
     console.error('Customer orders could not be loaded:', error);
     return NextResponse.json({ error: 'Orders could not be loaded.' }, { status: 500 });

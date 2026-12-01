@@ -25,11 +25,15 @@ export async function PATCH(request) {
   const updatingTracking = action === 'update-tracking';
   const currentLocation = typeof body?.currentLocation === 'string' ? body.currentLocation.trim() : '';
   const trackingNote = typeof body?.trackingNote === 'string' ? body.trackingNote.trim() : '';
-  const trackingUrl = typeof body?.trackingUrl === 'string' ? body.trackingUrl.trim() : '';
+  const rawTrackingUrl = typeof body?.trackingUrl === 'string' ? body.trackingUrl.trim() : '';
+  const trackingUrl = rawTrackingUrl && !/^https?:\/\//i.test(rawTrackingUrl)
+    ? `https://${rawTrackingUrl}`
+    : rawTrackingUrl;
   let validTrackingUrl = !trackingUrl;
   if (trackingUrl) {
     try {
-      validTrackingUrl = ['http:', 'https:'].includes(new URL(trackingUrl).protocol);
+      const parsedTrackingUrl = new URL(trackingUrl);
+      validTrackingUrl = ['http:', 'https:'].includes(parsedTrackingUrl.protocol) && Boolean(parsedTrackingUrl.hostname);
     } catch {
       validTrackingUrl = false;
     }
@@ -39,12 +43,13 @@ export async function PATCH(request) {
     ((body?.currentLocation != null && typeof body.currentLocation !== 'string') ||
       (body?.trackingNote != null && typeof body.trackingNote !== 'string') ||
       (body?.trackingUrl != null && typeof body.trackingUrl !== 'string') ||
+      rawTrackingUrl.length > 2048 ||
       currentLocation.length > 160 ||
       trackingNote.length > 500 ||
       trackingUrl.length > 2048 ||
       !validTrackingUrl)
   ) {
-    return NextResponse.json({ error: 'Enter an HTTP(S) tracking link, a location up to 160 characters, and an update up to 500 characters.' }, { status: 400 });
+    return NextResponse.json({ error: 'Enter a valid courier link (https:// is added when omitted), a location up to 160 characters, and an update up to 500 characters.' }, { status: 400 });
   }
   if (
     !/^[a-f\d]{24}$/i.test(orderId) ||
@@ -92,12 +97,13 @@ export async function PATCH(request) {
           invalidTransition.status = 409;
           throw invalidTransition;
         }
-        if (status !== 'Cancelled' && order.paymentMethod !== 'Cash on delivery' && order.paymentStatus !== 'paid') {
+        const isCashOnDelivery = !order.paymentMethod || order.paymentMethod === 'Cash on delivery';
+        if (status !== 'Cancelled' && !isCashOnDelivery && order.paymentStatus !== 'paid') {
           const unpaidOrder = new Error('Payment must be verified before an online-paid order can be processed.');
           unpaidOrder.status = 409;
           throw unpaidOrder;
         }
-        if (status === 'Cancelled' && order.paymentMethod !== 'Cash on delivery' && order.paymentStatus === 'paid') {
+        if (status === 'Cancelled' && !isCashOnDelivery && order.paymentStatus === 'paid') {
           const paidOrder = new Error('This paid order must be refunded through its payment provider before cancellation.');
           paidOrder.status = 409;
           throw paidOrder;

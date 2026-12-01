@@ -32,6 +32,7 @@ export default function AdminPanel() {
   const [customers, setCustomers] = useState([]);
   const [orders, setOrders] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [deletingReviewId, setDeletingReviewId] = useState('');
   const [conversations, setConversations] = useState([]);
   const [replyDrafts, setReplyDrafts] = useState({});
   const [formData, setFormData] = useState(initialForm);
@@ -453,12 +454,41 @@ export default function AdminPanel() {
       }
       if (!response.ok || !result.success) throw new Error(result.error || 'Order tracking could not be updated.');
       setOrders((current) => current.map((item) => item._id === orderId ? result.order : item));
-      setTrackingEdits((current) => ({ ...current, [orderId]: { currentLocation, trackingNote } }));
+      setTrackingEdits((current) => ({
+        ...current,
+        [orderId]: {
+          currentLocation: result.order.currentLocation,
+          trackingNote: result.order.trackingNote,
+          trackingUrl: result.order.trackingUrl,
+        },
+      }));
       setMessage(`Tracking details for ${result.order.orderNumber} were updated.`);
     } catch (trackingError) {
       setError(trackingError instanceof Error ? trackingError.message : 'Order tracking could not be updated.');
     } finally {
       setSavingTrackingId('');
+    }
+  };
+
+  const deleteReview = async (review) => {
+    if (!window.confirm(`Permanently delete this review for ${review.productId?.name || 'this product'}?`)) return;
+    setDeletingReviewId(review._id);
+    setError('');
+    setMessage('');
+    try {
+      const response = await fetch(`/api/admin/reviews/${review._id}`, { method: 'DELETE' });
+      const result = await response.json();
+      if (response.status === 401) {
+        setAuthenticated(false);
+        throw new Error('Your admin session expired. Please sign in again.');
+      }
+      if (!response.ok || !result.success) throw new Error(result.error || 'Review could not be deleted.');
+      setReviews((current) => current.filter((item) => item._id !== review._id));
+      setMessage(result.warning || 'Customer review deleted.');
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : 'Review could not be deleted.');
+    } finally {
+      setDeletingReviewId('');
     }
   };
 
@@ -740,14 +770,14 @@ export default function AdminPanel() {
         <section className="glass-panel backdrop-blur-2xl backdrop-saturate-150 overflow-hidden rounded-3xl">
           <div className="flex items-center justify-between border-b border-[#efede8] px-5 py-5 sm:px-7">
             <div>
-              <h2 className="text-lg font-bold">Verified customer reviews</h2>
-              <p className="mt-1 text-xs text-slate-500">{reviews.length} recent review(s) · refreshed with customer and order data</p>
+              <h2 className="text-lg font-bold">Customer reviews</h2>
+              <p className="mt-1 text-xs text-slate-500">{reviews.length} recent review(s) · review eligibility does not depend on delivery</p>
             </div>
             <button type="button" onClick={() => void fetchAdminData()} className="rounded-full border border-[#e5e2dc] px-4 py-2 text-xs font-semibold text-slate-600 hover:border-[#887b64]">Refresh</button>
           </div>
           <div className="divide-y divide-[#efede8]">
             {reviews.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500">Verified product reviews will appear here after customers submit them.</p>
+              <p className="px-5 py-10 text-center text-sm text-slate-500">Customer reviews will appear here after they are submitted.</p>
             ) : reviews.map((review) => (
               <article key={review._id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-7">
                 <div>
@@ -762,9 +792,22 @@ export default function AdminPanel() {
                       ))}
                     </div>
                   )}
-                  <p className="mt-2 text-[10px] text-slate-500">{review.customerId?.name || 'Customer'} · {review.customerId?.email || 'No email'} · Verified delivered order</p>
+                  <p className="mt-2 text-[10px] text-slate-500">
+                    {review.customerId?.name || 'Customer'} · {review.customerId?.email || 'No email'} · {(review.verifiedPurchase ?? Boolean(review.orderId)) ? 'Verified purchase' : 'Customer review'}
+                  </p>
                 </div>
-                <time className="shrink-0 text-[10px] text-slate-400">{new Date(review.createdAt).toLocaleString()}</time>
+                <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
+                  <time className="text-[10px] text-slate-400">{new Date(review.createdAt).toLocaleString()}</time>
+                  <button
+                    type="button"
+                    disabled={deletingReviewId === review._id}
+                    onClick={() => void deleteReview(review)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 py-1.5 text-[10px] font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+                  >
+                    <Trash2 size={13} />
+                    {deletingReviewId === review._id ? 'Deleting…' : 'Delete review'}
+                  </button>
+                </div>
               </article>
             ))}
           </div>
@@ -940,6 +983,15 @@ export default function AdminPanel() {
                               <select aria-label={`Update status for ${order.orderNumber}`} value={order.status} disabled={!allowedStatuses.length} onChange={(event) => void updateOrderStatus(order._id, event.target.value)} className="rounded-xl border border-[#e5e2dc] bg-white px-3 py-2 text-xs font-semibold text-[#201e1a] outline-none focus:border-[#8c6e3b] disabled:bg-[#f5f3ed]">
                                 {[order.status, ...allowedStatuses].map((status) => <option key={status} value={status}>{status}</option>)}
                               </select>
+                              {allowedStatuses.includes('Delivered') && (
+                                <button
+                                  type="button"
+                                  onClick={() => void updateOrderStatus(order._id, 'Delivered')}
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-[10px] font-bold text-white transition hover:bg-emerald-800"
+                                >
+                                  <Check size={13} /> Mark Delivered
+                                </button>
+                              )}
                               {canVerifyPayment && (
                                 <>
                                   <p className="max-w-[180px] text-[10px] leading-4 text-slate-500">Check the wallet or gateway transaction before confirming.</p>
