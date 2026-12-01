@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { nextOrderStatuses } from '@/lib/order-workflow';
 import ThemeToggle from '@/app/components/theme-toggle';
@@ -39,6 +39,8 @@ export default function AdminPanel() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [trackingEdits, setTrackingEdits] = useState({});
   const [savingTrackingId, setSavingTrackingId] = useState('');
+  const supportThreadRefs = useRef(new Map());
+  const latestSupportMessageIds = useRef(new Map());
   const [customerDetail, setCustomerDetail] = useState(null);
   const [customerDetailLoading, setCustomerDetailLoading] = useState(false);
   const [deletingCustomerId, setDeletingCustomerId] = useState('');
@@ -145,6 +147,19 @@ export default function AdminPanel() {
     }, 15000);
     return () => window.clearInterval(timer);
   }, [authenticated, fetchAdminData, fetchProducts]);
+
+  useEffect(() => {
+    conversations.forEach((conversation) => {
+      const customerId = String(conversation.customer._id);
+      const latestMessage = conversation.messages.at(-1);
+      if (!latestMessage) return;
+      const latestMessageId = String(latestMessage._id);
+      if (latestSupportMessageIds.current.get(customerId) === latestMessageId) return;
+      const thread = supportThreadRefs.current.get(customerId);
+      if (thread) thread.scrollTop = thread.scrollHeight;
+      latestSupportMessageIds.current.set(customerId, latestMessageId);
+    });
+  }, [conversations]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -420,6 +435,7 @@ export default function AdminPanel() {
     const tracking = trackingEdits[orderId] || {};
     const currentLocation = tracking.currentLocation ?? order.currentLocation ?? '';
     const trackingNote = tracking.trackingNote ?? order.trackingNote ?? '';
+    const trackingUrl = tracking.trackingUrl ?? order.trackingUrl ?? '';
     setSavingTrackingId(orderId);
     setError('');
     setMessage('');
@@ -427,7 +443,7 @@ export default function AdminPanel() {
       const response = await fetch('/api/admin/orders', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId, action: 'update-tracking', currentLocation, trackingNote }),
+        body: JSON.stringify({ orderId, action: 'update-tracking', currentLocation, trackingNote, trackingUrl }),
       });
       const result = await response.json();
       if (response.status === 401) {
@@ -631,9 +647,10 @@ export default function AdminPanel() {
             </label>
             <label className="text-xs font-semibold text-[#575147]">
               Category
-              <select value={formData.category} onChange={(event) => setFormData({ ...formData, category: event.target.value })} className={fieldClass}>
-                {productCategories.map((category) => <option key={category} value={category}>{category}</option>)}
-              </select>
+              <input required maxLength={80} list="product-categories" value={formData.category} onChange={(event) => setFormData({ ...formData, category: event.target.value })} className={fieldClass} placeholder="Type or choose a category" />
+              <datalist id="product-categories">
+                {productCategories.map((category) => <option key={category} value={category} />)}
+              </datalist>
             </label>
             <label className="text-xs font-semibold text-[#575147]">
               Selling price (৳)
@@ -736,6 +753,15 @@ export default function AdminPanel() {
                 <div>
                   <p className="text-sm font-bold text-[#201e1a]">{review.productId?.name || 'Product removed'} · {review.rating}/5 stars</p>
                   <p className="mt-1 text-xs text-slate-600">{review.comment}</p>
+                  {review.images?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {review.images.map((image) => (
+                        <a key={image} href={image} target="_blank" rel="noreferrer">
+                          <img src={image} alt="Customer review" className="h-16 w-16 rounded-lg object-cover" loading="lazy" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   <p className="mt-2 text-[10px] text-slate-500">{review.customerId?.name || 'Customer'} · {review.customerId?.email || 'No email'} · Verified delivered order</p>
                 </div>
                 <time className="shrink-0 text-[10px] text-slate-400">{new Date(review.createdAt).toLocaleString()}</time>
@@ -891,6 +917,23 @@ export default function AdminPanel() {
                                   placeholder="Add a short delivery update"
                                 />
                               </label>
+                              <label className="block text-[10px] font-semibold text-slate-500">
+                                Shipment tracking link
+                                <input
+                                  type="url"
+                                  maxLength={2048}
+                                  value={trackingEdits[order._id]?.trackingUrl ?? order.trackingUrl ?? ''}
+                                  onChange={(event) => setTrackingEdits((current) => ({
+                                    ...current,
+                                    [order._id]: {
+                                      ...current[order._id],
+                                      trackingUrl: event.target.value,
+                                    },
+                                  }))}
+                                  className="mt-1 w-full rounded-lg border border-[#e5e2dc] bg-white px-2.5 py-2 text-[10px]"
+                                  placeholder="https://courier.example/track/..."
+                                />
+                              </label>
                               <button type="button" disabled={savingTrackingId === order._id} onClick={() => void updateOrderTracking(order._id)} className="w-full rounded-lg border border-[#e5e2dc] px-3 py-2 text-[10px] font-bold text-[#8c6e3b] hover:bg-[#f1e7d5] disabled:opacity-50">
                                 {savingTrackingId === order._id ? 'Saving tracking…' : 'Save tracking'}
                               </button>
@@ -960,7 +1003,13 @@ export default function AdminPanel() {
                   <div className="min-w-0"><p className="truncate text-sm font-bold">{conversation.customer.name}</p><p className="truncate text-[10px] text-slate-500">{conversation.customer.email} {conversation.customer.phone}</p></div>
                   <span className="shrink-0 rounded-full bg-[#f1e7d5] px-2.5 py-1 text-[10px] font-semibold text-[#8c6e3b]">{conversation.messages.length} messages</span>
                 </div>
-                <div className="max-h-64 space-y-2 overflow-y-auto p-4">
+                <div
+                  ref={(element) => {
+                    if (element) supportThreadRefs.current.set(String(conversation.customer._id), element);
+                    else supportThreadRefs.current.delete(String(conversation.customer._id));
+                  }}
+                  className="max-h-64 space-y-2 overflow-y-auto p-4"
+                >
                   {conversation.messages.map((item) => (
                     <div key={item._id} className={`flex ${item.sender === 'admin' ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[85%] rounded-2xl px-3 py-2 ${item.sender === 'admin' ? 'bg-[#201e1a] text-white' : 'bg-[#f1f0eb] text-[#201e1a]'}`}>

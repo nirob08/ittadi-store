@@ -5,6 +5,7 @@ import { customerFromRequest } from '@/lib/customer-auth';
 import Order from '@/models/Order';
 import Product from '@/models/Product';
 import Review from '@/models/Review';
+import { productMediaBucket } from '@/lib/product-media';
 
 async function reviewSummary(productId) {
   const [summary] = await Review.aggregate([
@@ -35,6 +36,7 @@ export async function GET(_request, { params }) {
         _id: review._id,
         rating: review.rating,
         comment: review.comment,
+        images: review.images || [],
         createdAt: review.createdAt,
         customerName: review.customerId?.name || 'Customer',
         verifiedPurchase: true,
@@ -60,8 +62,30 @@ export async function POST(request, { params }) {
   }
   const rating = Number(body?.rating);
   const comment = typeof body?.comment === 'string' ? body.comment.trim() : '';
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 3 || comment.length > 1000) {
-    return NextResponse.json({ error: 'Choose 1–5 stars and write a review between 3 and 1,000 characters.' }, { status: 400 });
+  const requestedImages = body?.images == null ? [] : body.images;
+  const images = Array.isArray(requestedImages)
+    ? [...new Set(requestedImages.map((image) => {
+      const match = typeof image === 'string' ? /^\/api\/media\/([a-f\d]{24})$/i.exec(image) : null;
+      return match ? `/api/media/${match[1].toLowerCase()}` : image;
+    }))]
+    : requestedImages;
+  const imageIds = Array.isArray(images)
+    ? [...new Set(images.map((image) => {
+      const match = typeof image === 'string' ? /^\/api\/media\/([a-f\d]{24})$/i.exec(image) : null;
+      return match?.[1] || '';
+    }))]
+    : [];
+  if (
+    !Number.isInteger(rating) ||
+    rating < 1 ||
+    rating > 5 ||
+    comment.length < 3 ||
+    comment.length > 1000 ||
+    !Array.isArray(images) ||
+    images.length > 3 ||
+    imageIds.some((imageId) => !imageId)
+  ) {
+    return NextResponse.json({ error: 'Choose 1–5 stars, write 3–1,000 characters and attach no more than 3 uploaded photos.' }, { status: 400 });
   }
 
   try {
@@ -79,12 +103,25 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: 'A review is available after this product is delivered to you.' }, { status: 403 });
     }
 
+    const bucket = productMediaBucket();
+    for (const imageId of imageIds) {
+      const file = await bucket.find({ _id: new mongoose.Types.ObjectId(imageId) }).next();
+      if (
+        file?.metadata?.purpose !== 'review-image' ||
+        file.metadata.customerId !== String(customer._id) ||
+        String(file.metadata.productId).toLowerCase() !== id.toLowerCase()
+      ) {
+        return NextResponse.json({ error: 'One or more review photos are invalid. Upload them again.' }, { status: 400 });
+      }
+    }
+
     const review = await Review.create({
       productId: id,
       customerId: customer._id,
       orderId: deliveredOrder._id,
       rating,
       comment,
+      images,
     });
     return NextResponse.json({
       success: true,
@@ -92,6 +129,7 @@ export async function POST(request, { params }) {
         _id: review._id,
         rating: review.rating,
         comment: review.comment,
+        images: review.images || [],
         createdAt: review.createdAt,
         customerName: customer.name,
         verifiedPurchase: true,

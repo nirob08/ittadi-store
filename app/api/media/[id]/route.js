@@ -15,7 +15,7 @@ export async function GET(_request, { params }) {
     const objectId = new mongoose.Types.ObjectId(id);
     const bucket = productMediaBucket();
     const file = await bucket.find({ _id: objectId }).next();
-    if (!file || file.metadata?.purpose !== 'product-image') {
+    if (!file || !['product-image', 'review-image'].includes(file.metadata?.purpose)) {
       return NextResponse.json({ error: 'Image not found.' }, { status: 404 });
     }
 

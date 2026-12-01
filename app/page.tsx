@@ -465,9 +465,9 @@ export default function Home() {
           target="_blank"
           rel="noreferrer"
         >
-          Concierge &amp; WhatsApp · +880 1534-10524
+          WhatsApp · +880 1534-10524
         </a>
-        <div className="flex items-center gap-2.5">
+        <div className="hidden items-center gap-2.5 sm:flex">
           <span className="hidden text-[#d9c7a6]/85 sm:inline">Nationwide Dispatch</span>
           <a
             aria-label="Ittadi on Facebook"
@@ -494,7 +494,7 @@ export default function Home() {
       <header className="glass-nav sticky top-0 z-30 border-b backdrop-blur-xl backdrop-saturate-150">
         <div
           ref={searchAreaRef}
-          className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:flex-nowrap lg:px-14 lg:py-3.5"
+          className="flex w-full flex-wrap items-center justify-between gap-1 px-2 py-2 sm:gap-3 sm:px-8 sm:py-3 lg:flex-nowrap lg:px-14 lg:py-3.5"
         >
           {/* Brand Emblem + Wordmark */}
           <button
@@ -514,16 +514,16 @@ export default function Home() {
                 void openAdmin();
               }
             }}
-            className="group flex shrink-0 items-center gap-3 rounded-full py-0.5 text-left"
+            className="group flex shrink-0 items-center gap-1.5 rounded-full py-0.5 text-left sm:gap-3"
             title="Double-click or double-tap for admin"
             aria-label="Ittadi home. Double-click, double-tap, or press Enter for admin login."
           >
             <BrandMark />
             <div className="flex flex-col">
-              <span className="brand-wordmark font-serif text-lg font-semibold tracking-[0.24em] sm:text-xl">
+              <span className="brand-wordmark font-serif text-[15px] font-semibold tracking-[0.16em] sm:text-xl sm:tracking-[0.24em]">
                 ITTADI
               </span>
-              <span className="text-[8px] font-semibold uppercase tracking-[0.3em] text-[#c9b07a]">
+              <span className="text-[6px] font-semibold uppercase tracking-[0.18em] text-[#c9b07a] sm:text-[8px] sm:tracking-[0.3em]">
                 Curated Living
               </span>
             </div>
@@ -544,7 +544,7 @@ export default function Home() {
           </nav>
 
           {/* Utility Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2.5">
             <div className="relative hidden lg:block lg:w-64">
               <label className="glass-control flex items-center gap-2 rounded-full px-4 py-2 text-[var(--text-muted)] transition">
                 <Search size={15} aria-hidden="true" className="shrink-0 text-[#c9b07a]" />
@@ -631,7 +631,7 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open customer account"
-              className="glass-control flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs transition sm:h-10 sm:px-4"
+              className="glass-control flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs transition sm:h-10 sm:w-auto sm:gap-1.5 sm:px-4"
             >
               <CircleUserRound size={16} className="text-[#c9b07a]" />
               <span className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] sm:inline">
@@ -644,7 +644,7 @@ export default function Home() {
               onClick={() => window.dispatchEvent(new Event(OPEN_NOTIFICATIONS_EVENT))}
               aria-label="Open product notifications"
               title="Notifications"
-              className="glass-control flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition hover:border-[#c9b07a] sm:h-10 sm:w-10"
+              className="glass-control flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition hover:border-[#c9b07a] sm:h-10 sm:w-10"
             >
               <Bell size={16} className="text-[#c9b07a]" />
             </button>
@@ -654,11 +654,11 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="relative flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#c9b07a]/35 bg-[#1a1916] px-3.5 text-[#fbf8f1] shadow-sm transition hover:border-[#c9b07a] hover:bg-[#38342d] sm:h-10 sm:px-4"
+              className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c9b07a]/35 bg-[#1a1916] text-[#fbf8f1] shadow-sm transition hover:border-[#c9b07a] hover:bg-[#38342d] sm:h-10 sm:w-auto sm:gap-1.5 sm:px-4"
               aria-label={`Open shopping bag, ${cartCount} items`}
             >
               <ShoppingBag size={15} className="text-[#e5d2ac]" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em]">
+              <span className="hidden text-[10px] font-bold uppercase tracking-[0.14em] sm:inline">
                 Bag{cartCount > 0 ? ` (${cartCount})` : ''}
               </span>
             </button>
@@ -889,7 +889,7 @@ export default function Home() {
                   <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-xl border border-[#d9c7a6]/25 bg-[#201e1a]/90 px-4 py-3 text-[#fbf8f1] backdrop-blur-md">
                     <div className="min-w-0">
                       <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#d9c7a6]">
-                        Featured Piece
+                        Selected Piece
                       </p>
                       <p className="mt-0.5 truncate font-serif text-base text-[#fbf8f1]">
                         {featuredLead?.name || 'Signature Home Objects'}
@@ -937,11 +937,8 @@ export default function Home() {
         <section id="categories" className="w-full border-b border-[var(--border-subtle)] px-4 py-8 sm:px-10 sm:py-10 lg:px-14">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <span className="section-eyebrow text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--text-muted)]">
-                Browse By Edit
-              </span>
-              <h2 className="mt-1 font-serif text-2xl font-normal sm:text-3xl">
-                Featured Categories
+              <h2 className="font-serif text-2xl font-normal sm:text-3xl">
+                Categories
               </h2>
             </div>
             {category !== 'All' && (
@@ -956,9 +953,6 @@ export default function Home() {
           </div>
 
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)] sm:text-[11px]">
-              Explore the collection by edit
-            </p>
             <div className="flex gap-1.5 sm:gap-2 lg:hidden">
               <button
                 type="button"
@@ -1032,11 +1026,8 @@ export default function Home() {
         <section id="products" className="collection-section w-full px-4 py-10 sm:px-10 sm:py-20 lg:px-14">
           <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 md:flex-row md:items-end">
             <div>
-              <span className="section-eyebrow text-[10px] font-bold uppercase tracking-[0.26em] text-[var(--text-muted)]">
-                The Catalog
-              </span>
-              <h2 className="mt-2 font-serif text-3xl font-normal sm:text-5xl">
-                Curated Collection
+              <h2 className="font-serif text-3xl font-normal sm:text-5xl">
+                Collection
               </h2>
             </div>
             <p className="max-w-md text-xs leading-6 text-[var(--text-secondary)] sm:text-sm">
@@ -1664,11 +1655,11 @@ export default function Home() {
 
 function BrandMark() {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c9b07a]/55 bg-[#201e1a] text-[#e5d2ac] shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#c9b07a]/55 bg-[#201e1a] text-[#e5d2ac] shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10">
       <svg
         aria-hidden="true"
         viewBox="0 0 32 32"
-        className="h-5 w-5"
+        className="h-4 w-4 sm:h-5 sm:w-5"
         fill="none"
       >
         <circle cx="16" cy="16" r="12.5" stroke="currentColor" strokeWidth="1.2" opacity="0.45" />

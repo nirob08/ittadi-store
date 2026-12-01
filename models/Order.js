@@ -41,6 +41,7 @@ const OrderSchema = new mongoose.Schema(
     status: { type: String, enum: ORDER_STATUSES, default: 'Placed' },
     currentLocation: { type: String, trim: true, maxlength: 160, default: '' },
     trackingNote: { type: String, trim: true, maxlength: 500, default: '' },
+    trackingUrl: { type: String, trim: true, maxlength: 2048, default: '' },
     statusHistory: [
       {
         status: { type: String, enum: ORDER_STATUSES, required: true },

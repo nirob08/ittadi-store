@@ -25,14 +25,26 @@ export async function PATCH(request) {
   const updatingTracking = action === 'update-tracking';
   const currentLocation = typeof body?.currentLocation === 'string' ? body.currentLocation.trim() : '';
   const trackingNote = typeof body?.trackingNote === 'string' ? body.trackingNote.trim() : '';
+  const trackingUrl = typeof body?.trackingUrl === 'string' ? body.trackingUrl.trim() : '';
+  let validTrackingUrl = !trackingUrl;
+  if (trackingUrl) {
+    try {
+      validTrackingUrl = ['http:', 'https:'].includes(new URL(trackingUrl).protocol);
+    } catch {
+      validTrackingUrl = false;
+    }
+  }
   if (
     updatingTracking &&
     ((body?.currentLocation != null && typeof body.currentLocation !== 'string') ||
       (body?.trackingNote != null && typeof body.trackingNote !== 'string') ||
+      (body?.trackingUrl != null && typeof body.trackingUrl !== 'string') ||
       currentLocation.length > 160 ||
-      trackingNote.length > 500)
+      trackingNote.length > 500 ||
+      trackingUrl.length > 2048 ||
+      !validTrackingUrl)
   ) {
-    return NextResponse.json({ error: 'Location must be 160 characters or fewer and tracking updates 500 characters or fewer.' }, { status: 400 });
+    return NextResponse.json({ error: 'Enter an HTTP(S) tracking link, a location up to 160 characters, and an update up to 500 characters.' }, { status: 400 });
   }
   if (
     !/^[a-f\d]{24}$/i.test(orderId) ||
@@ -56,6 +68,7 @@ export async function PATCH(request) {
         if (updatingTracking) {
           order.currentLocation = currentLocation;
           order.trackingNote = trackingNote;
+          order.trackingUrl = trackingUrl;
           await order.save({ session });
           updatedOrder = order.toObject();
           return;

@@ -5,6 +5,7 @@ import dbConnect from '@/lib/mongodb';
 import { customerFromRequest } from '@/lib/customer-auth';
 import Order, { PAYMENT_METHODS } from '@/models/Order';
 import Product from '@/models/Product';
+import Review from '@/models/Review';
 import { getDeliveryFee, normalizeLegacyOrderBilling } from '@/lib/delivery';
 import { createSslCommerzSession, getSslCommerzConfig } from '@/lib/sslcommerz';
 
@@ -31,12 +32,27 @@ export async function GET(request) {
   try {
     const customer = await customerFromRequest(request);
     if (!customer) return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 });
-    const orders = await Order.find({ customerId: customer._id })
-      .select('-paymentValidationId')
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .lean();
-    return NextResponse.json({ orders: orders.map(normalizeLegacyOrderBilling) });
+    const [orders, reviews] = await Promise.all([
+      Order.find({ customerId: customer._id })
+        .select('-paymentValidationId')
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean(),
+      Review.find({ customerId: customer._id }).select('productId').lean(),
+    ]);
+    const reviewedProducts = new Set(reviews.map((review) => String(review.productId)));
+    return NextResponse.json({
+      orders: orders.map((order) => {
+        const normalizedOrder = normalizeLegacyOrderBilling(order);
+        return {
+          ...normalizedOrder,
+          items: normalizedOrder.items.map((item) => ({
+            ...item,
+            reviewed: reviewedProducts.has(String(item.productId)),
+          })),
+        };
+      }),
+    });
   } catch (error) {
     console.error('Customer orders could not be loaded:', error);
     return NextResponse.json({ error: 'Orders could not be loaded.' }, { status: 500 });

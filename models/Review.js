@@ -7,6 +7,11 @@ const ReviewSchema = new mongoose.Schema(
     orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true },
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, required: true, trim: true, maxlength: 1000 },
+    images: {
+      type: [{ type: String, trim: true, maxlength: 2048 }],
+      default: [],
+      validate: { validator: (images) => images.length <= 3, message: 'A review can include up to 3 images.' },
+    },
   },
   { timestamps: true },
 );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
 import { getDeliveryFee } from '@/lib/delivery';
@@ -54,8 +54,9 @@ type Order = {
   status: string;
   currentLocation?: string;
   trackingNote?: string;
+  trackingUrl?: string;
   statusHistory?: { status: string; note: string; createdAt: string }[];
-  items: { name: string; image: string; quantity: number; unitPrice: number }[];
+  items: { productId?: string; name: string; image: string; quantity: number; unitPrice: number; reviewed?: boolean }[];
   deliveryAddress: Address & { name: string; phone: string; location?: Location };
   createdAt: string;
 };
@@ -169,7 +170,8 @@ function CustomerHub({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
-  const [showQuickActions, setShowQuickActions] = useState(true);
+  const supportMessagesRef = useRef<HTMLDivElement>(null);
+  const latestSupportMessageId = useRef('');
 
   const activePanel = accountPage ? 'account' : checkoutItems ? 'account' : panel;
   const activeTab: Tab = checkoutItems ? 'checkout' : tab;
@@ -203,21 +205,12 @@ function CustomerHub({
   );
 
   useEffect(() => {
-    const sections = document.querySelectorAll('#categories, #about, #contact');
-    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
-
-    const visibleSections = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) visibleSections.add(entry.target);
-        else visibleSections.delete(entry.target);
-      });
-      setShowQuickActions(visibleSections.size === 0);
-    }, { threshold: 0.01 });
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
+    const latestMessage = messages.at(-1);
+    if (!latestMessage || String(latestMessage._id) === latestSupportMessageId.current) return;
+    latestSupportMessageId.current = String(latestMessage._id);
+    const thread = supportMessagesRef.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }, [messages]);
 
   const loadSession = useCallback(async () => {
     try {
@@ -692,7 +685,7 @@ function CustomerHub({
       <p className="text-xs leading-5 text-[var(--text-secondary)]">
         Send our team a message. Replies will appear here while you are signed in.
       </p>
-      <div className="max-h-[340px] min-h-[220px] flex-1 space-y-3 overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+      <div ref={supportMessagesRef} className="max-h-[340px] min-h-[220px] flex-1 space-y-3 overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
         {messages.length === 0 ? (
           <p className="py-12 text-center text-xs text-[var(--text-muted)]">
             No messages yet. How can we help?
@@ -930,7 +923,7 @@ function CustomerHub({
                 {order.status}
               </span>
             </div>
-            {(order.currentLocation || order.trackingNote) && (
+            {(order.currentLocation || order.trackingNote || order.trackingUrl) && (
               <section
                 aria-label={`Tracking update for order ${order.orderNumber}`}
                 className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
@@ -943,6 +936,16 @@ function CustomerHub({
                 )}
                 {order.trackingNote && (
                   <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{order.trackingNote}</p>
+                )}
+                {order.trackingUrl && (
+                  <a
+                    href={order.trackingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-[10px] font-semibold text-[var(--text-primary)] transition hover:border-[#c8ad74]"
+                  >
+                    Track shipment
+                  </a>
                 )}
               </section>
             )}
@@ -958,6 +961,25 @@ function CustomerHub({
                 </div>
               ))}
             </div>
+            {order.status === 'Delivered' && order.items.some((item) => item.productId) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {order.items.filter((item) => item.productId).map((item, index) => (
+                  item.reviewed ? (
+                    <span key={`${item.productId}-${index}`} className="rounded-full bg-[var(--bg-surface)] px-3 py-1.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                      Reviewed: {item.name}
+                    </span>
+                  ) : (
+                    <Link
+                      key={`${item.productId}-${index}`}
+                      href={`/product/${item.productId}#reviews`}
+                      className="rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-[10px] font-semibold text-[var(--text-primary)] transition hover:border-[#c8ad74]"
+                    >
+                      Review: {item.name}
+                    </Link>
+                  )
+                ))}
+              </div>
+            )}
             <div className="mt-3 space-y-1 text-xs">
               <div className="flex justify-between">
                 <span className="text-[var(--text-secondary)]">Subtotal</span>
@@ -1001,13 +1023,13 @@ function CustomerHub({
 
   return (
     <>
-      {!accountPage && showQuickActions && (
+      {!accountPage && (
         <div className="customer-actions fixed bottom-4 right-4 z-40 flex flex-col gap-2.5 sm:bottom-6 sm:right-6">
           <button
             type="button"
             onClick={() => showPanel('support')}
             aria-label="Chat with customer support"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/25 bg-[#8c6e3b] text-white shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#201e1a]"
+            className="flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-primary)] shadow-none transition hover:scale-105"
           >
             <MessageCircle size={19} />
           </button>

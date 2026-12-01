@@ -1,17 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  ImagePlus,
   Minus,
   Plus,
   ShoppingBag,
   Sparkles,
   Star,
+  X,
 } from 'lucide-react';
 import CustomerHub from '@/app/components/customer-hub';
 import ThemeToggle from '@/app/components/theme-toggle';
@@ -41,6 +43,7 @@ type Review = {
   createdAt: string;
   customerName: string;
   verifiedPurchase: boolean;
+  images: string[];
 };
 
 type CheckoutItem = {
@@ -66,7 +69,10 @@ export default function ProductDetails({ productId }: { productId: string }) {
   const [reviewSummary, setReviewSummary] = useState({ average: 0, count: 0 });
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
+  const [reviewImages, setReviewImages] = useState<string[]>([]);
   const [reviewError, setReviewError] = useState('');
+  const [reviewImageUploading, setReviewImageUploading] = useState(false);
+  const [removingReviewImage, setRemovingReviewImage] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -193,24 +199,96 @@ export default function ProductDetails({ productId }: { productId: string }) {
 
   const submitReview = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!product || product.isSample) return;
+    if (!product || product.isSample || reviewImageUploading || removingReviewImage) return;
     setReviewSubmitting(true);
     setReviewError('');
     try {
       const response = await fetch(`/api/products/${product._id}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rating: reviewRating, comment: reviewComment }),
+        body: JSON.stringify({ rating: reviewRating, comment: reviewComment, images: reviewImages }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Your review could not be submitted.');
       setReviews((current) => [result.review, ...current]);
       setReviewSummary(result.summary);
       setReviewComment('');
+      setReviewImages([]);
     } catch (submitError) {
       setReviewError(submitError instanceof Error ? submitError.message : 'Your review could not be submitted.');
     } finally {
       setReviewSubmitting(false);
+    }
+  };
+
+  const uploadReviewImages = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const files = Array.from(input.files || []);
+    if (!product || product.isSample || files.length === 0) return;
+
+    setReviewError('');
+    if (reviewImages.length + files.length > 3) {
+      setReviewError('Add up to 3 photos to your review.');
+      input.value = '';
+      return;
+    }
+    if (files.some((file) =>
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size < 1 ||
+      file.size > 4 * 1024 * 1024
+    )) {
+      setReviewError('Choose JPEG, PNG or WebP photos smaller than 4 MB each.');
+      input.value = '';
+      return;
+    }
+
+    setReviewImageUploading(true);
+    const uploadedImages: string[] = [];
+    try {
+      for (const file of files) {
+        const uploadData = new FormData();
+        uploadData.append('image', file);
+        const response = await fetch(`/api/products/${product._id}/reviews/images`, {
+          method: 'POST',
+          body: uploadData,
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success || typeof result.image !== 'string') {
+          throw new Error(result.error || 'Review photo could not be uploaded.');
+        }
+        uploadedImages.push(result.image);
+      }
+      setReviewImages((current) => [...current, ...uploadedImages]);
+    } catch (uploadError) {
+      if (uploadedImages.length) {
+        setReviewImages((current) => [...current, ...uploadedImages]);
+      }
+      setReviewError(uploadError instanceof Error ? uploadError.message : 'Review photo could not be uploaded.');
+    } finally {
+      setReviewImageUploading(false);
+      input.value = '';
+    }
+  };
+
+  const removeReviewImage = async (image: string) => {
+    if (!product || product.isSample) return;
+    setRemovingReviewImage(image);
+    setReviewError('');
+    try {
+      const response = await fetch(`/api/products/${product._id}/reviews/images`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Review photo could not be removed.');
+      }
+      setReviewImages((current) => current.filter((item) => item !== image));
+    } catch (removeError) {
+      setReviewError(removeError instanceof Error ? removeError.message : 'Review photo could not be removed.');
+    } finally {
+      setRemovingReviewImage('');
     }
   };
 
@@ -506,7 +584,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
         </div>
 
         {/* Ratings & Reviews */}
-        <section className="mt-14 border-t border-[var(--border-subtle)] pt-10">
+        <section id="reviews" className="mt-14 border-t border-[var(--border-subtle)] pt-10">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="section-eyebrow text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--text-muted)]">
@@ -559,10 +637,44 @@ export default function ProductDetails({ productId }: { productId: string }) {
                 placeholder="Share your experience (after delivery)"
               />
 
+              <div className="mt-4">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[#c8ad74]">
+                  <ImagePlus size={15} />
+                  {reviewImageUploading ? 'Uploading photos…' : 'Add review photos'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={reviewImageUploading || Boolean(removingReviewImage) || reviewSubmitting}
+                    onChange={(event) => void uploadReviewImages(event)}
+                    className="sr-only"
+                  />
+                </label>
+                <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">Optional · up to 3 JPEG, PNG or WebP photos · 4 MB each</p>
+                {reviewImages.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {reviewImages.map((image, index) => (
+                      <div key={image} className="relative">
+                        <img src={image} alt={`Review photo ${index + 1}`} className="h-16 w-16 rounded-xl object-cover" />
+                        <button
+                          type="button"
+                          disabled={Boolean(removingReviewImage) || reviewSubmitting}
+                          onClick={() => void removeReviewImage(image)}
+                          aria-label={`Remove review photo ${index + 1}`}
+                          className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)] shadow disabled:opacity-50"
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="mt-4 flex flex-wrap items-center gap-4">
                 <button
                   type="submit"
-                  disabled={reviewSubmitting}
+                  disabled={reviewSubmitting || reviewImageUploading || Boolean(removingReviewImage)}
                   className="rounded-full bg-[#211f1a] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf9f4] transition hover:bg-[#3a352b] disabled:opacity-50 dark:bg-[#d8c39b] dark:text-[#211f1a]"
                 >
                   {reviewSubmitting ? 'Submitting…' : 'Submit verified review'}
@@ -604,6 +716,15 @@ export default function ProductDetails({ productId }: { productId: string }) {
                 <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-[var(--text-secondary)]">
                   {review.comment}
                 </p>
+                {review.images?.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {review.images.map((image, index) => (
+                      <a key={image} href={image} target="_blank" rel="noreferrer">
+                        <img src={image} alt={`${review.customerName}'s review photo ${index + 1}`} className="h-20 w-20 rounded-xl object-cover" loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 <p className="mt-2 text-[10px] text-[var(--text-muted)]">
                   Verified purchase · {new Date(review.createdAt).toLocaleDateString()}
                 </p>
