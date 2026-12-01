@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Link from 'next/link';
 import { getDeliveryFee } from '@/lib/delivery';
@@ -89,6 +89,7 @@ type PaymentOptions = {
 };
 
 const emptyAddress: Address = { street: '', area: '', district: '', postalCode: '' };
+const CART_CHANGE_EVENT = 'ittadi-cart-change';
 const defaultPaymentOptions: PaymentOptions = {
   sslcommerzEnabled: false,
   walletNumbers: { bkash: '01830287623', nagad: '01830287623' },
@@ -110,6 +111,32 @@ async function responseJson(response: Response) {
   return result;
 }
 
+function getBagCountSnapshot() {
+  try {
+    const savedCart = window.localStorage.getItem('ittadi-cart');
+    if (!savedCart) return 0;
+    const parsed: unknown = JSON.parse(savedCart);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return 0;
+    return Object.values(parsed).reduce<number>(
+      (count, quantity) =>
+        count + (typeof quantity === 'number' && quantity > 0 ? quantity : 0),
+      0,
+    );
+  } catch (storageError) {
+    console.error('The shopping bag count could not be loaded:', storageError);
+    return 0;
+  }
+}
+
+function subscribeToBagCount(onStoreChange: () => void) {
+  window.addEventListener('storage', onStoreChange);
+  window.addEventListener(CART_CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener('storage', onStoreChange);
+    window.removeEventListener(CART_CHANGE_EVENT, onStoreChange);
+  };
+}
+
 function CustomerHub({
   checkoutItems,
   onCheckoutComplete = () => {},
@@ -129,7 +156,7 @@ function CustomerHub({
     avatarUrl: '',
   });
   const [orders, setOrders] = useState<Order[]>([]);
-  const [bagCount, setBagCount] = useState(0);
+  const bagCount = useSyncExternalStore(subscribeToBagCount, getBagCountSnapshot, () => 0);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash on delivery');
   const [paymentReference, setPaymentReference] = useState('');
   const [paymentOptions, setPaymentOptions] = useState<PaymentOptions>(defaultPaymentOptions);
@@ -173,24 +200,6 @@ function CustomerHub({
     () => orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0),
     [orders],
   );
-
-  useEffect(() => {
-    try {
-      const savedCart = window.localStorage.getItem('ittadi-cart');
-      if (savedCart) {
-        const parsed = JSON.parse(savedCart);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          const count = Object.values(parsed).reduce<number>(
-            (acc, qty) => acc + (typeof qty === 'number' && qty > 0 ? qty : 0),
-            0,
-          );
-          setBagCount(count);
-        }
-      }
-    } catch {
-      // ignore storage issues
-    }
-  }, [checkoutItems]);
 
   const loadSession = useCallback(async () => {
     try {
@@ -555,7 +564,6 @@ function CustomerHub({
       setPanel('account');
       onCheckoutComplete();
       setOrders((current) => [result.order, ...current]);
-      setBagCount(0);
       setTab('orders');
       if (result.paymentUrl) {
         window.location.assign(result.paymentUrl);
@@ -674,7 +682,7 @@ function CustomerHub({
               <div
                 className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${
                   message.sender === 'customer'
-                    ? 'rounded-br-md bg-[#16261e] text-[#fbf8f1] dark:bg-[#d8c39b] dark:text-[#101d17]'
+                    ? 'rounded-br-md bg-[#1a1916] text-[#fbf8f1] dark:bg-[#d8c39b] dark:text-[#211f1a]'
                     : 'rounded-bl-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
                 }`}
               >
@@ -702,7 +710,7 @@ function CustomerHub({
           type="submit"
           disabled={busy || !messageDraft.trim()}
           aria-label="Send message"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#16261e] text-[#fbf8f1] transition hover:bg-[#243c30] disabled:opacity-50 dark:bg-[#d8c39b] dark:text-[#101d17]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1a1916] text-[#fbf8f1] transition hover:bg-[#38342d] disabled:opacity-50 dark:bg-[#d8c39b] dark:text-[#211f1a]"
         >
           <Send size={17} />
         </button>
@@ -720,7 +728,7 @@ function CustomerHub({
       </div>
       <form onSubmit={saveProfile} className="grid gap-4 sm:grid-cols-2">
         <div className="flex items-center gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4 sm:col-span-2">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#16261e] text-lg font-bold text-[#e5d2ac]">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#1a1916] text-lg font-bold text-[#e5d2ac]">
             {profile.avatarUrl ? (
               <img src={profile.avatarUrl} alt="Profile photo preview" className="h-full w-full object-cover" />
             ) : (
@@ -849,7 +857,7 @@ function CustomerHub({
           <button
             disabled={busy}
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#16261e] px-5 py-3 text-xs font-bold text-[#fbf8f1] transition hover:bg-[#243c30] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1a1916] px-5 py-3 text-xs font-bold text-[#fbf8f1] transition hover:bg-[#38342d] disabled:opacity-60"
           >
             <Check size={15} /> Save details
           </button>
@@ -983,7 +991,7 @@ function CustomerHub({
             type="button"
             onClick={() => showPanel('support')}
             aria-label="Chat with customer support"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/25 bg-[#315b45] text-white shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#24352c]"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/25 bg-[#8c6e3b] text-white shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#201e1a]"
           >
             <MessageCircle size={19} />
           </button>
@@ -992,7 +1000,7 @@ function CustomerHub({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={customer ? 'Open customer profile' : 'Sign in or register'}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/25 bg-[#16261e] text-[#fbf8f1] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#24352c]"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/25 bg-[#1a1916] text-[#fbf8f1] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#201e1a]"
           >
             {customer ? <CircleUserRound size={19} /> : <LogIn size={19} />}
           </Link>
@@ -1081,7 +1089,7 @@ function CustomerHub({
                       type="button"
                       disabled={pushEnabled || noticePermission === 'denied'}
                       onClick={() => void enablePush()}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#16261e] px-4 py-2 text-[10px] font-bold text-[#fbf8f1] transition hover:bg-[#243c30] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#1a1916] px-4 py-2 text-[10px] font-bold text-[#fbf8f1] transition hover:bg-[#38342d] disabled:opacity-50"
                     >
                       <Bell size={13} />{' '}
                       {pushEnabled
@@ -1140,7 +1148,7 @@ function CustomerHub({
                   </p>
                 )}
                 {success && (
-                  <p role="status" className="mt-4 rounded-xl bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300">
+                  <p role="status" className="mt-4 rounded-xl bg-[#c8ad74]/12 px-4 py-3 text-xs text-[#8c6e3b] dark:text-[#e5d2ac]">
                     {success}
                   </p>
                 )}
@@ -1198,7 +1206,7 @@ function CustomerHub({
                   <button
                     disabled={busy}
                     type="submit"
-                    className="mt-1 rounded-xl bg-[#16261e] px-4 py-3 text-sm font-bold text-[#fbf8f1] transition hover:bg-[#243c30] disabled:opacity-60 sm:col-span-2"
+                    className="mt-1 rounded-xl bg-[#1a1916] px-4 py-3 text-sm font-bold text-[#fbf8f1] transition hover:bg-[#38342d] disabled:opacity-60 sm:col-span-2"
                   >
                     {busy ? 'Please wait…' : authMode === 'register' ? 'Create account' : 'Sign in'}
                   </button>
@@ -1218,7 +1226,7 @@ function CustomerHub({
               <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
                 <aside className="flex flex-col justify-between rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm lg:p-5">
                   <div>
-                    <div className="rounded-2xl border border-[#c8ad74]/25 bg-gradient-to-br from-[#122019] via-[#1c3026] to-[#284235] p-4 text-[#fbf8f1]">
+                    <div className="rounded-2xl border border-[#c8ad74]/25 bg-gradient-to-br from-[#201e1a] via-[#302c24] to-[#40382b] p-4 text-[#fbf8f1]">
                       <div className="flex items-center gap-3">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#e5d2ac]/40 bg-[#0d1712] text-sm font-bold text-[#e5d2ac]">
                           {profile.avatarUrl ? (
@@ -1250,11 +1258,11 @@ function CustomerHub({
                             }}
                             className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition lg:w-full ${
                               isActive
-                                ? 'bg-[#16261e] text-[#fbf8f1] shadow-sm dark:bg-[#d8c39b] dark:text-[#101d17]'
+                                ? 'bg-[#1a1916] text-[#fbf8f1] shadow-sm dark:bg-[#d8c39b] dark:text-[#211f1a]'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-soft)] hover:text-[var(--text-primary)]'
                             }`}
                           >
-                            <Icon size={15} className={isActive ? 'text-[#e5d2ac] dark:text-[#101d17]' : 'text-[#c8ad74]'} />
+                            <Icon size={15} className={isActive ? 'text-[#e5d2ac] dark:text-[#211f1a]' : 'text-[#c8ad74]'} />
                             <span>{item.label}</span>
                           </button>
                         );
@@ -1275,7 +1283,7 @@ function CustomerHub({
                 </aside>
 
                 <div className="min-w-0 space-y-6">
-                  <section className="relative overflow-hidden rounded-3xl border border-[#c8ad74]/25 bg-gradient-to-r from-[#0e1914] via-[#1a2e24] to-[#2a4235] px-6 py-6 text-[#fbf8f1] shadow-md sm:px-8 sm:py-7">
+                  <section className="relative overflow-hidden rounded-3xl border border-[#c8ad74]/25 bg-gradient-to-r from-[#201e1a] via-[#302c24] to-[#38342d] px-6 py-6 text-[#fbf8f1] shadow-md sm:px-8 sm:py-7">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e5d2ac]/30 bg-[#e5d2ac]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#e5d2ac]">
@@ -1298,7 +1306,7 @@ function CustomerHub({
                         </button>
                         <Link
                           href="/#products"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#d8c39b] px-4 py-2 text-xs font-bold text-[#101d17] transition hover:bg-[#ece0c8]"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#d8c39b] px-4 py-2 text-xs font-bold text-[#211f1a] transition hover:bg-[#ece0c8]"
                         >
                           Continue shopping
                         </Link>
@@ -1312,7 +1320,7 @@ function CustomerHub({
                     </p>
                   )}
                   {success && (
-                    <p role="status" className="rounded-2xl bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300 sm:text-sm">
+                    <p role="status" className="rounded-2xl bg-[#c8ad74]/12 px-4 py-3 text-xs text-[#8c6e3b] dark:text-[#e5d2ac] sm:text-sm">
                       {success}
                     </p>
                   )}
@@ -1355,7 +1363,7 @@ function CustomerHub({
                     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm">
                       <div className="flex items-center justify-between">
                         <span className="text-2xl font-bold">৳{totalSpent}</span>
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-300">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c8ad74]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
                           <Wallet size={18} />
                         </span>
                       </div>
@@ -1401,7 +1409,7 @@ function CustomerHub({
                             </p>
                             <Link
                               href="/#products"
-                              className="mt-4 inline-flex rounded-full bg-[#16261e] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf8f1] transition hover:bg-[#243c30]"
+                              className="mt-4 inline-flex rounded-full bg-[#1a1916] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf8f1] transition hover:bg-[#38342d]"
                             >
                               Explore collection
                             </Link>
@@ -1504,7 +1512,7 @@ function CustomerHub({
                         }}
                         className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
                           activeTab === item
-                            ? 'bg-[#16261e] text-[#fbf8f1] dark:bg-[#d8c39b] dark:text-[#101d17]'
+                            ? 'bg-[#1a1916] text-[#fbf8f1] dark:bg-[#d8c39b] dark:text-[#211f1a]'
                             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-soft)]'
                         }`}
                       >
@@ -1526,7 +1534,7 @@ function CustomerHub({
                   </p>
                 )}
                 {success && (
-                  <p role="status" className="mx-5 mt-4 rounded-xl bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300 sm:mx-7">
+                  <p role="status" className="mx-5 mt-4 rounded-xl bg-[#c8ad74]/12 px-4 py-3 text-xs text-[#8c6e3b] dark:text-[#e5d2ac] sm:mx-7">
                     {success}
                   </p>
                 )}
@@ -1551,7 +1559,7 @@ function CustomerHub({
                             value="Cash on delivery"
                             checked={paymentMethod === 'Cash on delivery'}
                             onChange={() => setPaymentMethod('Cash on delivery')}
-                            className="mt-1 accent-[#16261e]"
+                            className="mt-1 accent-[#1a1916]"
                           />
                           <span>
                             <span className="flex items-center gap-2 text-sm font-bold">
@@ -1572,7 +1580,7 @@ function CustomerHub({
                             checked={paymentMethod === 'SSLCOMMERZ'}
                             disabled={!paymentOptions.sslcommerzEnabled}
                             onChange={() => setPaymentMethod('SSLCOMMERZ')}
-                            className="mt-1 accent-[#16261e]"
+                            className="mt-1 accent-[#1a1916]"
                           />
                           <span>
                             <span className="block text-sm font-bold">Online payment · SSLCOMMERZ</span>
@@ -1590,7 +1598,7 @@ function CustomerHub({
                             value="Manual bKash"
                             checked={paymentMethod === 'Manual bKash'}
                             onChange={() => setPaymentMethod('Manual bKash')}
-                            className="mt-1 accent-[#16261e]"
+                            className="mt-1 accent-[#1a1916]"
                           />
                           <span>
                             <span className="block text-sm font-bold">Manual bKash transfer</span>
@@ -1606,7 +1614,7 @@ function CustomerHub({
                             value="Manual Nagad"
                             checked={paymentMethod === 'Manual Nagad'}
                             onChange={() => setPaymentMethod('Manual Nagad')}
-                            className="mt-1 accent-[#16261e]"
+                            className="mt-1 accent-[#1a1916]"
                           />
                           <span>
                             <span className="block text-sm font-bold">Manual Nagad transfer</span>
@@ -1730,7 +1738,7 @@ function CustomerHub({
                       <button
                         type="submit"
                         disabled={busy}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#16261e] px-5 py-3.5 text-sm font-bold text-[#fbf8f1] transition hover:bg-[#243c30] disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1a1916] px-5 py-3.5 text-sm font-bold text-[#fbf8f1] transition hover:bg-[#38342d] disabled:opacity-60"
                       >
                         <ShieldCheck size={17} />{' '}
                         {busy ? 'Submitting…' : 'Place order'}

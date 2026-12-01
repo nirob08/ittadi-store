@@ -9,6 +9,7 @@ function applyTheme(isDark: boolean) {
   const mode = isDark ? 'dark' : 'light';
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.colorScheme = mode;
+  document.documentElement.classList.toggle('dark', isDark);
 }
 
 export default function ThemeToggle() {

@@ -184,6 +184,7 @@ export default function Home() {
     if (!cartHydrated) return;
     try {
       window.localStorage.setItem('ittadi-cart', JSON.stringify(cart));
+      window.dispatchEvent(new Event('ittadi-cart-change'));
     } catch (storageError) {
       console.error('The shopping bag could not be saved:', storageError);
     }
@@ -547,7 +548,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="relative flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#c9b07a]/35 bg-[#16261e] px-3.5 text-[#fbf8f1] shadow-sm transition hover:border-[#c9b07a] hover:bg-[#21382c] sm:h-10 sm:px-4"
+              className="relative flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#c9b07a]/35 bg-[#1a1916] px-3.5 text-[#fbf8f1] shadow-sm transition hover:border-[#c9b07a] hover:bg-[#38342d] sm:h-10 sm:px-4"
               aria-label={`Open shopping bag, ${cartCount} items`}
             >
               <ShoppingBag size={15} className="text-[#e5d2ac]" />
@@ -650,7 +651,7 @@ export default function Home() {
 
           <div className="relative z-10 grid w-full items-center gap-8 px-4 py-6 sm:gap-12 sm:px-10 sm:py-14 lg:min-h-[640px] lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:px-14 lg:py-20">
             {/* Mobile Compact Editorial Banner */}
-            <div className="relative overflow-hidden rounded-3xl border border-[#c9b07a]/25 bg-[#122019]/90 text-white shadow-[0_24px_55px_-20px_rgba(0,0,0,0.5)] lg:hidden">
+            <div className="relative overflow-hidden rounded-3xl border border-[#c9b07a]/25 bg-[#201e1a]/90 text-white shadow-[0_24px_55px_-20px_rgba(0,0,0,0.5)] lg:hidden">
               <div className="grid grid-cols-[1.15fr_0.85fr] items-center">
                 <div className="p-5 sm:p-7">
                   <span className="inline-block rounded-full border border-[#c9b07a]/35 bg-[#c9b07a]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#e5d2ac]">
@@ -666,7 +667,7 @@ export default function Home() {
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <a
                       href="#products"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#d9c7a6] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#122019] transition hover:bg-white"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#d9c7a6] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#201e1a] transition hover:bg-white"
                     >
                       Shop Now <ArrowRight size={12} />
                     </a>
@@ -681,7 +682,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="relative h-full min-h-[196px] overflow-hidden bg-[#1a2c23] sm:min-h-[240px]">
+                <div className="relative h-full min-h-[196px] overflow-hidden bg-[#302c24] sm:min-h-[240px]">
                   {featuredLead?.image ? (
                     <img
                       src={featuredLead.image}
@@ -693,7 +694,7 @@ export default function Home() {
                       Curated Living
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#122019]/60 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#201e1a]/60 via-transparent to-transparent" />
                 </div>
               </div>
             </div>
@@ -742,8 +743,8 @@ export default function Home() {
 
             {/* Desktop Featured Showcase Card */}
             <div className="hero-showcase relative mx-auto hidden w-full max-w-[27rem] lg:block">
-              <div className="rounded-[1.75rem] border border-[#d9c7a6]/30 bg-[#122019]/75 p-2.5 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.65)]">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.3rem] bg-[#182720]">
+              <div className="rounded-[1.75rem] border border-[#d9c7a6]/30 bg-[#201e1a]/75 p-2.5 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.65)]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.3rem] bg-[#2a2722]">
                   {featuredLead?.image ? (
                     <img
                       src={featuredLead.image}
@@ -751,7 +752,7 @@ export default function Home() {
                       className="h-full w-full object-cover transition duration-700 hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-[#182720] p-8 text-center">
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-[#2a2722] p-8 text-center">
                       <span className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#d9c7a6]">
                         ITTADI ARCHIVE
                       </span>
@@ -761,7 +762,7 @@ export default function Home() {
                     </div>
                   )}
 
-                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-xl border border-[#d9c7a6]/25 bg-[#0d1612]/90 px-4 py-3 text-[#fbf8f1] backdrop-blur-md">
+                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-xl border border-[#d9c7a6]/25 bg-[#201e1a]/90 px-4 py-3 text-[#fbf8f1] backdrop-blur-md">
                     <div className="min-w-0">
                       <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#d9c7a6]">
                         Featured Piece
@@ -780,7 +781,7 @@ export default function Home() {
                         type="button"
                         onClick={() => openProduct(featuredLead)}
                         aria-label={`Explore ${featuredLead.name}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9c7a6] text-[#122019] transition hover:bg-white"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9c7a6] text-[#201e1a] transition hover:bg-white"
                       >
                         <ArrowUpRight size={16} />
                       </button>
@@ -825,7 +826,7 @@ export default function Home() {
                   aria-pressed={active}
                   className={`category-pill group flex flex-col items-center rounded-2xl border p-2.5 text-center transition sm:p-3.5 ${
                     active
-                      ? 'border-[#16261e] bg-[#16261e] text-[#fbf8f1] shadow-md'
+                      ? 'border-[#1a1916] bg-[#1a1916] text-[#fbf8f1] shadow-md'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#c9b07a]'
                   }`}
                 >
@@ -926,7 +927,7 @@ export default function Home() {
                 aria-pressed={category === item}
                 className={`category-pill shrink-0 rounded-full border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition sm:px-4 sm:py-2 sm:text-[11px] ${
                   category === item
-                    ? 'border-[#16261e] bg-[#16261e] text-[#faf8f3]'
+                    ? 'border-[#1a1916] bg-[#1a1916] text-[#faf8f3]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#c9b07a]'
                 }`}
               >
@@ -994,7 +995,7 @@ export default function Home() {
                           </span>
                         )}
                         {discountPercent && (
-                          <span className="hidden rounded-full bg-[#16261e] px-2 py-0.5 text-[9px] font-bold text-[#e5d2ac] sm:absolute sm:right-2.5 sm:top-2.5 sm:z-10 sm:inline-block">
+                          <span className="hidden rounded-full bg-[#1a1916] px-2 py-0.5 text-[9px] font-bold text-[#e5d2ac] sm:absolute sm:right-2.5 sm:top-2.5 sm:z-10 sm:inline-block">
                             -{discountPercent}%
                           </span>
                         )}
@@ -1012,8 +1013,8 @@ export default function Home() {
                           />
                         </button>
                         {product.stock <= 0 && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#0e1813]/60 backdrop-blur-[1px]">
-                            <span className="rounded-full bg-[#faf8f3] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#16261e] sm:px-4 sm:py-1.5 sm:text-[10px]">
+                          <div className="absolute inset-0 flex items-center justify-center bg-[#201e1a]/60 backdrop-blur-[1px]">
+                            <span className="rounded-full bg-[#faf8f3] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#1a1916] sm:px-4 sm:py-1.5 sm:text-[10px]">
                               Sold Out
                             </span>
                           </div>
@@ -1123,7 +1124,7 @@ export default function Home() {
                               type="button"
                               disabled={product.stock <= 0}
                               onClick={() => startCheckout([product], { [product._id]: 1 })}
-                              className="flex min-w-0 flex-1 items-center justify-center rounded-full bg-[#16261e] px-2 py-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#faf8f3] transition hover:bg-[#243c30] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="flex min-w-0 flex-1 items-center justify-center rounded-full bg-[#1a1916] px-2 py-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#faf8f3] transition hover:bg-[#38342d] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Buy now
                             </button>
@@ -1152,7 +1153,7 @@ export default function Home() {
                             type="button"
                             disabled={product.stock <= 0}
                             onClick={() => startCheckout([product], { [product._id]: 1 })}
-                            className="flex min-w-0 flex-1 items-center justify-center rounded-full bg-[#16261e] px-2.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#faf8f3] transition hover:bg-[#243c30] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex min-w-0 flex-1 items-center justify-center rounded-full bg-[#1a1916] px-2.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#faf8f3] transition hover:bg-[#38342d] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Buy now
                           </button>
@@ -1168,7 +1169,7 @@ export default function Home() {
       </main>
 
       {/* Editorial Footer */}
-      <footer id="contact" className="border-t border-[#c9b07a]/20 bg-[#0e1813] text-[#faf8f3]">
+      <footer id="contact" className="border-t border-[#c9b07a]/20 bg-[#201e1a] text-[#faf8f3]">
         <div className="grid w-full gap-8 px-5 py-12 sm:grid-cols-2 sm:gap-10 sm:px-10 lg:grid-cols-[1.35fr_0.75fr_1fr] lg:px-14 lg:py-16">
           <div>
             <div className="flex items-center gap-3">
@@ -1309,7 +1310,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={adminLoginPending}
-                className="mt-4 w-full rounded-full bg-[#16261e] px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#faf8f3] transition hover:bg-[#243c30] disabled:cursor-wait disabled:opacity-60"
+                className="mt-4 w-full rounded-full bg-[#1a1916] px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#faf8f3] transition hover:bg-[#38342d] disabled:cursor-wait disabled:opacity-60"
               >
                 {adminLoginPending ? 'Checking password…' : 'Open admin panel'}
               </button>
@@ -1366,7 +1367,7 @@ export default function Home() {
                     setCartOpen(false);
                     document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="mt-6 rounded-full bg-[#16261e] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#faf8f3] transition hover:bg-[#243c30]"
+                  className="mt-6 rounded-full bg-[#1a1916] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#faf8f3] transition hover:bg-[#38342d]"
                 >
                   Browse collection
                 </button>
@@ -1432,7 +1433,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => startCheckout(cartItems, cart)}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#16261e] px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#faf8f3] transition hover:bg-[#243c30]"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1a1916] px-5 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#faf8f3] transition hover:bg-[#38342d]"
                   >
                     <Check size={16} /> Checkout &amp; track order
                   </button>
@@ -1478,7 +1479,7 @@ export default function Home() {
 
 function BrandMark() {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c9b07a]/55 bg-[#122019] text-[#e5d2ac] shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c9b07a]/55 bg-[#201e1a] text-[#e5d2ac] shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10">
       <svg
         aria-hidden="true"
         viewBox="0 0 32 32"

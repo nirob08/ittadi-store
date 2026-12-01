@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #fbf9f4;
+  --bg-page: #fbf8f2;
   --bg-surface: #ffffff;
-  --bg-surface-soft: #f3ede2;
-  --text-primary: #13231b;
-  --text-secondary: #42544b;
-  --text-muted: #67786f;
-  --border-subtle: rgba(19, 35, 27, 0.09);
-  --border-strong: rgba(200, 173, 116, 0.45);
-  --accent-gold: #c8ad74;
-  --accent-gold-soft: rgba(200, 173, 116, 0.16);
-  --forest-900: #0b1510;
-  --forest-800: #13231b;
-  --forest-700: #1f352a;
-  --shadow-soft: 0 12px 32px rgba(11, 21, 16, 0.05);
-  --shadow-elevated: 0 24px 56px rgba(11, 21, 16, 0.1);
+  --bg-surface-soft: #f4eee3;
+  --text-primary: #211f1a;
+  --text-secondary: #514d46;
+  --text-muted: #777166;
+  --border-subtle: rgba(33, 31, 26, 0.1);
+  --border-strong: rgba(174, 137, 65, 0.45);
+  --accent-gold: #b99145;
+  --accent-gold-soft: rgba(185, 145, 69, 0.16);
+  --ink-900: #12110f;
+  --ink-800: #211f1a;
+  --ink-700: #3a352b;
+  --shadow-soft: 0 12px 32px rgba(18, 17, 15, 0.055);
+  --shadow-elevated: 0 24px 56px rgba(18, 17, 15, 0.11);
   --background: var(--bg-page);
   --foreground: var(--text-primary);
   color-scheme: light;
@@ -57,7 +57,7 @@ h3,
 
 ::selection {
   background: var(--accent-gold);
-  color: var(--forest-900);
+  color: var(--ink-900);
 }
 
 button,
@@ -82,23 +82,23 @@ button:not(:disabled) {
 
 .storefront-shell {
   background:
-    radial-gradient(ellipse 68rem 34rem at 10% 0%, rgba(200, 173, 116, 0.16), transparent 72%),
-    radial-gradient(ellipse 56rem 34rem at 92% 45%, rgba(31, 53, 42, 0.06), transparent 74%),
+    radial-gradient(ellipse 68rem 34rem at 10% 0%, rgba(185, 145, 69, 0.13), transparent 72%),
+    radial-gradient(ellipse 56rem 34rem at 92% 45%, rgba(143, 111, 58, 0.045), transparent 74%),
     var(--bg-page);
 }
 
 .announcement-bar {
-  background: linear-gradient(95deg, #0b1410 0%, #16271f 50%, #0b1410 100%);
+  background: linear-gradient(95deg, #12110f 0%, #24211c 50%, #12110f 100%);
   color: #f6f2e8;
   letter-spacing: 0.12em;
 }
 
 .glass-nav {
-  background: rgba(251, 249, 244, 0.9);
+  background: rgba(251, 248, 242, 0.9);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-color: var(--border-subtle);
-  box-shadow: 0 8px 28px rgba(11, 21, 16, 0.04);
+  box-shadow: 0 8px 28px rgba(18, 17, 15, 0.045);
 }
 
 .brand-wordmark {
@@ -146,22 +146,22 @@ button:not(:disabled) {
   background: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 4px 16px rgba(11, 21, 16, 0.03);
+  box-shadow: 0 4px 16px rgba(18, 17, 15, 0.035);
   transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
 }
 
 .glass-control:focus-within,
 .glass-control:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 8px 24px rgba(11, 21, 16, 0.06);
+  box-shadow: 0 8px 24px rgba(18, 17, 15, 0.065);
 }
 
 /* Hero Stage */
 .hero-stage {
   background:
-    radial-gradient(ellipse 48rem 34rem at 80% 18%, rgba(200, 173, 116, 0.18), transparent 72%),
-    radial-gradient(ellipse 44rem 34rem at 16% 88%, rgba(49, 82, 64, 0.28), transparent 72%),
-    linear-gradient(125deg, #0b1410 0%, #15251d 54%, #1e3328 100%);
+    radial-gradient(ellipse 48rem 34rem at 80% 18%, rgba(185, 145, 69, 0.2), transparent 72%),
+    radial-gradient(ellipse 44rem 34rem at 16% 88%, rgba(150, 117, 61, 0.1), transparent 72%),
+    linear-gradient(125deg, #12110f 0%, #24211c 54%, #302a20 100%);
 }
 
 .hero-stage::after {
@@ -188,14 +188,14 @@ button:not(:disabled) {
 .hero-glow-a {
   top: -17rem;
   right: 5%;
-  background: #c8ad74;
+  background: #c6a45f;
 }
 
 .hero-glow-b {
   bottom: -24rem;
   left: 14%;
-  background: #3d634e;
-  opacity: 0.22;
+  background: #8c6e3b;
+  opacity: 0.15;
 }
 
 .hero-grid-pattern {
@@ -230,7 +230,7 @@ button:not(:disabled) {
 
 .hero-primary-cta {
   background: #d8c39b;
-  color: #101d17;
+  color: #211f1a;
   box-shadow: 0 12px 28px rgba(200, 173, 116, 0.24);
 }
 
@@ -278,8 +278,8 @@ button:not(:disabled) {
   border-radius: 48% 48% 2rem 2rem;
   background:
     radial-gradient(ellipse at 48% 22%, rgba(255, 255, 255, 0.22), transparent 38%),
-    linear-gradient(144deg, rgba(235, 223, 201, 0.17), rgba(235, 223, 201, 0.045) 58%, rgba(161, 190, 160, 0.11));
-  box-shadow: 0 28px 80px rgba(4, 12, 8, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 0 55px rgba(231, 222, 204, 0.045);
+    linear-gradient(144deg, rgba(235, 223, 201, 0.17), rgba(235, 223, 201, 0.045) 58%, rgba(185, 145, 69, 0.09));
+  box-shadow: 0 28px 80px rgba(12, 11, 9, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 0 55px rgba(231, 222, 204, 0.045);
   transform: rotateY(-7deg) rotateX(3deg);
   animation: showcase-float 7s ease-in-out infinite;
 }
@@ -330,7 +330,7 @@ button:not(:disabled) {
   border-radius: 2rem;
   color: #e4d1aa;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.025));
-  box-shadow: 0 14px 36px rgba(8, 18, 12, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 14px 36px rgba(15, 13, 9, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transform: rotate(-8deg);
 }
 
@@ -361,8 +361,8 @@ button:not(:disabled) {
   align-items: center;
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #f6f1e6;
-  background: rgba(22, 36, 28, 0.62);
-  box-shadow: 0 18px 42px rgba(7, 14, 9, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: rgba(24, 22, 18, 0.66);
+  box-shadow: 0 18px 42px rgba(7, 6, 5, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .showcase-float-top {
@@ -445,7 +445,7 @@ button:not(:disabled) {
   border: 1px solid var(--border-subtle);
   border-radius: 1.4rem;
   background: var(--bg-surface);
-  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .feature-strip > * {
@@ -497,10 +497,10 @@ button:not(:disabled) {
 }
 
 .category-pill[aria-pressed="true"] {
-  background: var(--forest-800);
+  background: var(--ink-800);
   color: #fbf8f1;
-  border-color: var(--forest-800);
-  box-shadow: 0 10px 22px rgba(19, 35, 27, 0.16);
+  border-color: var(--ink-800);
+  box-shadow: 0 10px 22px rgba(18, 17, 15, 0.16);
 }
 
 .product-card {
@@ -532,15 +532,15 @@ button:not(:disabled) {
 }
 
 .product-card:hover .product-card-info h3 {
-  color: #4a6854;
+  color: #8c6e3b;
 }
 
 /* Admin, Product & Customer Hub */
 .admin-shell {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 0% 8%, rgba(200, 173, 116, 0.12), transparent 28rem),
-    radial-gradient(ellipse at 100% 42%, rgba(31, 53, 42, 0.08), transparent 30rem),
+    radial-gradient(ellipse at 0% 8%, rgba(185, 145, 69, 0.12), transparent 28rem),
+    radial-gradient(ellipse at 100% 42%, rgba(143, 111, 58, 0.05), transparent 30rem),
     var(--bg-page);
 }
 
@@ -553,9 +553,9 @@ button:not(:disabled) {
   overflow: hidden;
   border: 1px solid rgba(200, 173, 116, 0.24);
   background:
-    radial-gradient(ellipse at 86% 0%, rgba(200, 173, 116, 0.2), transparent 25rem),
-    linear-gradient(120deg, #101d17, #1e3227 68%, #2a4235);
-  box-shadow: 0 24px 60px rgba(11, 21, 16, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    radial-gradient(ellipse at 86% 0%, rgba(185, 145, 69, 0.21), transparent 25rem),
+    linear-gradient(120deg, #151411, #24211c 68%, #302a20);
+  box-shadow: 0 24px 60px rgba(18, 17, 15, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .admin-hero::after {
@@ -580,8 +580,8 @@ button:not(:disabled) {
 .customer-hub-shell {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 3% 12%, rgba(200, 173, 116, 0.13), transparent 27rem),
-    radial-gradient(ellipse at 98% 56%, rgba(31, 53, 42, 0.07), transparent 29rem),
+    radial-gradient(ellipse at 3% 12%, rgba(185, 145, 69, 0.13), transparent 27rem),
+    radial-gradient(ellipse at 98% 56%, rgba(143, 111, 58, 0.045), transparent 29rem),
     var(--bg-page);
 }
 
@@ -596,18 +596,17 @@ button:not(:disabled) {
 .customer-account-hero {
   border-color: var(--border-subtle);
   background:
-    radial-gradient(ellipse at 82% 10%, rgba(200, 173, 116, 0.18), transparent 22rem),
-    linear-gradient(125deg, rgba(232, 239, 232, 0.9), rgba(251, 249, 244, 0.85) 58%, rgba(245, 236, 218, 0.88));
+    radial-gradient(ellipse at 82% 10%, rgba(185, 145, 69, 0.16), transparent 22rem),
+    linear-gradient(125deg, rgba(244, 237, 224, 0.92), rgba(251, 248, 242, 0.9) 58%, rgba(245, 236, 218, 0.9));
 }
 
 .customer-profile-tile {
   border-color: var(--border-subtle);
   background: var(--bg-surface);
-  box-shadow: 0 8px 24px rgba(11, 21, 16, 0.04);
+  box-shadow: 0 8px 24px rgba(18, 17, 15, 0.045);
 }
 
 /* Frameless Floating Action Dock */
-.customer-actions,
 .customer-actions > div,
 .customer-actions > a,
 .customer-actions > button {
@@ -660,14 +659,14 @@ button:not(:disabled) {
 
 /* High-Contrast Luxury Night Mode */
 html[data-theme="dark"] {
-  --bg-page: #09110e;
-  --bg-surface: #111e18;
-  --bg-surface-soft: #172720;
+  --bg-page: #11100e;
+  --bg-surface: #1d1b18;
+  --bg-surface-soft: #2b2822;
   --text-primary: #f7f3ea;
-  --text-secondary: #d9e2dc;
-  --text-muted: #b7c4bc;
-  --border-subtle: rgba(216, 195, 155, 0.18);
-  --border-strong: rgba(216, 195, 155, 0.42);
+  --text-secondary: #ddd5c5;
+  --text-muted: #c4bba9;
+  --border-subtle: rgba(216, 195, 155, 0.2);
+  --border-strong: rgba(216, 195, 155, 0.46);
   --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.38);
   --shadow-elevated: 0 24px 58px rgba(0, 0, 0, 0.52);
   --background: var(--bg-page);
@@ -677,8 +676,8 @@ html[data-theme="dark"] {
 
 html[data-theme="dark"] body {
   background:
-    radial-gradient(ellipse 68rem 34rem at 12% 0%, rgba(216, 195, 155, 0.1), transparent 72%),
-    radial-gradient(ellipse 58rem 36rem at 90% 20%, rgba(44, 77, 59, 0.22), transparent 72%),
+    radial-gradient(ellipse 68rem 34rem at 12% 0%, rgba(216, 195, 155, 0.095), transparent 72%),
+    radial-gradient(ellipse 58rem 36rem at 90% 20%, rgba(125, 98, 53, 0.08), transparent 72%),
     var(--bg-page);
   color: var(--text-primary);
 }
@@ -688,8 +687,8 @@ html[data-theme="dark"] .admin-shell,
 html[data-theme="dark"] .product-page-shell,
 html[data-theme="dark"] .customer-hub-shell {
   background:
-    radial-gradient(ellipse 62rem 32rem at 8% 14%, rgba(216, 195, 155, 0.08), transparent 72%),
-    radial-gradient(ellipse 58rem 36rem at 94% 52%, rgba(44, 77, 59, 0.16), transparent 74%),
+    radial-gradient(ellipse 62rem 32rem at 8% 14%, rgba(216, 195, 155, 0.075), transparent 72%),
+    radial-gradient(ellipse 58rem 36rem at 94% 52%, rgba(125, 98, 53, 0.07), transparent 74%),
     var(--bg-page);
   color: var(--text-primary);
 }
@@ -698,17 +697,8 @@ html[data-theme="dark"] .section-eyebrow {
   color: #e2cfa6;
 }
 
-html[data-theme="dark"] h1,
-html[data-theme="dark"] h2,
-html[data-theme="dark"] h3,
-html[data-theme="dark"] h4,
-html[data-theme="dark"] p,
-html[data-theme="dark"] span {
-  color: inherit;
-}
-
 html[data-theme="dark"] .glass-nav {
-  background: rgba(9, 17, 14, 0.9);
+  background: rgba(17, 16, 14, 0.9);
   border-color: var(--border-subtle);
   box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
 }
@@ -769,7 +759,7 @@ html[data-theme="dark"] .category-pill:not([aria-pressed="true"]) {
 
 html[data-theme="dark"] .category-pill[aria-pressed="true"] {
   border-color: var(--accent-gold);
-  color: #0e1a14;
+  color: #201e1a;
   background: #d8c39b;
 }
 
@@ -777,24 +767,7 @@ html[data-theme="dark"] .customer-account-hero {
   border-color: var(--border-subtle);
   background:
     radial-gradient(ellipse at 82% 10%, rgba(216, 195, 155, 0.12), transparent 22rem),
-    linear-gradient(125deg, rgba(24, 39, 32, 0.94), rgba(13, 21, 17, 0.92) 58%, rgba(33, 47, 38, 0.9));
-}
-
-html[data-theme="dark"] .customer-actions,
-html[data-theme="dark"] .customer-actions > div,
-html[data-theme="dark"] .customer-actions > a,
-html[data-theme="dark"] .customer-actions > button {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
-}
-
-html[data-theme="dark"] .customer-actions {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
+    linear-gradient(125deg, rgba(50, 44, 34, 0.92), rgba(24, 22, 18, 0.94) 58%, rgba(42, 37, 29, 0.9));
 }
 
 html[data-theme="dark"] .hero-stage .hero-title,
@@ -807,7 +780,7 @@ html[data-theme="dark"] .hero-stage .hero-copy {
 }
 
 html[data-theme="dark"] .hero-primary-cta {
-  color: #101d17;
+  color: #211f1a;
   background-color: #d8c39b;
 }
 
@@ -829,7 +802,7 @@ html[data-theme="dark"] input,
 html[data-theme="dark"] textarea,
 html[data-theme="dark"] select {
   border-color: rgba(216, 195, 155, 0.24);
-  background-color: #0d1612;
+  background-color: #201e1a;
   color: var(--text-primary);
 }
 
@@ -883,31 +856,31 @@ html[data-theme="dark"] .theme-icon-dark {
   .customer-actions,
   .customer-actions > div,
   .customer-actions > a,
-  .customer-actions > button,
-  html[data-theme="dark"] .customer-actions,
-  html[data-theme="dark"] .customer-actions > div,
-  html[data-theme="dark"] .customer-actions > a,
-  html[data-theme="dark"] .customer-actions > button {
+  .customer-actions > button {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     filter: none !important;
   }
 
-  .customer-actions,
-  html[data-theme="dark"] .customer-actions {
+  .customer-actions {
     right: auto;
     bottom: max(env(safe-area-inset-bottom), 0.75rem);
     left: 50%;
     flex-direction: row;
     gap: 0.35rem;
-    padding: 0.35rem;
-    border: 0 !important;
-    outline: 0 !important;
+    padding: 0.4rem;
+    border: 1px solid var(--border-strong) !important;
     border-radius: 999px;
-    background: transparent !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
+    background: rgba(251, 248, 242, 0.82) !important;
+    box-shadow: 0 12px 34px rgba(18, 17, 15, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
     transform: translateX(-50%);
+  }
+
+  html[data-theme="dark"] .customer-actions {
+    background: rgba(29, 27, 24, 0.86) !important;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   }
 
   .customer-actions > button,

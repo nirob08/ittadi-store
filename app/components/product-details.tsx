@@ -230,7 +230,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
         </p>
         <Link
           href="/"
-          className="rounded-full bg-[#13231b] px-5 py-3 text-sm font-semibold text-[#fbf9f4] dark:bg-[#d8c39b] dark:text-[#101d17]"
+          className="rounded-full bg-[#211f1a] px-5 py-3 text-sm font-semibold text-[#fbf9f4] dark:bg-[#d8c39b] dark:text-[#211f1a]"
         >
           Return to the store
         </Link>
@@ -280,7 +280,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
           <section aria-label="Product media" className="min-w-0">
             <div className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-xl">
               {discountPercent && (
-                <span className="absolute left-5 top-5 z-10 rounded-full bg-[#13231b] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#e5d2ac] dark:bg-[#d8c39b] dark:text-[#101d17]">
+                <span className="absolute left-5 top-5 z-10 rounded-full bg-[#211f1a] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#e5d2ac] dark:bg-[#d8c39b] dark:text-[#211f1a]">
                   Save {discountPercent}%
                 </span>
               )}
@@ -483,7 +483,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
                         },
                       ])
                     }
-                    className="flex-1 rounded-full bg-[#13231b] px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#fbf9f4] transition hover:bg-[#1f352a] disabled:opacity-40 dark:bg-[#d8c39b] dark:text-[#101d17] dark:hover:bg-[#ece0c8]"
+                    className="flex-1 rounded-full bg-[#211f1a] px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#fbf9f4] transition hover:bg-[#3a352b] disabled:opacity-40 dark:bg-[#d8c39b] dark:text-[#211f1a] dark:hover:bg-[#ece0c8]"
                   >
                     Buy now
                   </button>
@@ -563,7 +563,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
-                  className="rounded-full bg-[#13231b] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf9f4] transition hover:bg-[#1f352a] disabled:opacity-50 dark:bg-[#d8c39b] dark:text-[#101d17]"
+                  className="rounded-full bg-[#211f1a] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#fbf9f4] transition hover:bg-[#3a352b] disabled:opacity-50 dark:bg-[#d8c39b] dark:text-[#211f1a]"
                 >
                   {reviewSubmitting ? 'Submitting…' : 'Submit verified review'}
                 </button>
@@ -666,7 +666,7 @@ export default function ProductDetails({ productId }: { productId: string }) {
 
 function BrandMark() {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c8ad74]/55 bg-[#122019] text-[#e5d2ac] shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#c8ad74]/55 bg-[#201e1a] text-[#e5d2ac] shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10">
       <svg aria-hidden="true" viewBox="0 0 32 32" className="h-5 w-5" fill="none">
         <circle cx="16" cy="16" r="12.5" stroke="currentColor" strokeWidth="1.2" opacity="0.45" />
         <path
