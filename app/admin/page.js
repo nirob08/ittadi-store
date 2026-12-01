@@ -150,15 +150,22 @@ export default function AdminPanel() {
   }, [authenticated, fetchAdminData, fetchProducts]);
 
   useEffect(() => {
-    conversations.forEach((conversation) => {
-      const customerId = String(conversation.customer._id);
-      const latestMessage = conversation.messages.at(-1);
-      if (!latestMessage) return;
-      const latestMessageId = String(latestMessage._id);
-      if (latestSupportMessageIds.current.get(customerId) === latestMessageId) return;
-      const thread = supportThreadRefs.current.get(customerId);
-      if (thread) thread.scrollTop = thread.scrollHeight;
-      latestSupportMessageIds.current.set(customerId, latestMessageId);
+    if (!authenticated) latestSupportMessageIds.current.clear();
+  }, [authenticated]);
+
+  useEffect(() => {
+    window.requestAnimationFrame(() => {
+      conversations.forEach((conversation) => {
+        const customerId = String(conversation.customer._id);
+        const latestMessage = conversation.messages.at(-1);
+        if (!latestMessage) return;
+        const latestMessageId = String(latestMessage._id);
+        if (latestSupportMessageIds.current.get(customerId) === latestMessageId) return;
+        const thread = supportThreadRefs.current.get(customerId);
+        if (!thread) return;
+        thread.scrollTop = thread.scrollHeight;
+        latestSupportMessageIds.current.set(customerId, latestMessageId);
+      });
     });
   }, [conversations]);
 

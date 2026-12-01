@@ -6,7 +6,11 @@ export async function GET(request) {
   try {
     const customer = await customerFromRequest(request);
     if (!customer) return NextResponse.json({ error: 'Please sign in to contact support.' }, { status: 401 });
-    const messages = await SupportMessage.find({ customerId: customer._id }).sort({ createdAt: 1 }).limit(200).lean();
+    const messages = await SupportMessage.find({ customerId: customer._id })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(200)
+      .lean();
+    messages.reverse();
     await SupportMessage.updateMany(
       { customerId: customer._id, sender: 'admin', readByCustomer: false },
       { $set: { readByCustomer: true } },

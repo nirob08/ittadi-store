@@ -11,7 +11,7 @@ export async function GET(request) {
 
   try {
     await dbConnect();
-    const messages = await SupportMessage.find({}).sort({ createdAt: -1 }).limit(300).lean();
+    const messages = await SupportMessage.find({}).sort({ createdAt: -1, _id: -1 }).limit(300).lean();
     const customerIds = [...new Set(messages.map((message) => String(message.customerId)))];
     const customers = await Customer.find({ _id: { $in: customerIds } }).select('name email phone').lean();
     const customerById = new Map(customers.map((customer) => [String(customer._id), customer]));

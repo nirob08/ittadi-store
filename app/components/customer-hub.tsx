@@ -170,11 +170,14 @@ function CustomerHub({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
+  const [capturingLocation, setCapturingLocation] = useState(false);
   const supportMessagesRef = useRef<HTMLDivElement>(null);
   const latestSupportMessageId = useRef('');
 
   const activePanel = accountPage ? 'account' : checkoutItems ? 'account' : panel;
   const activeTab: Tab = checkoutItems ? 'checkout' : tab;
+  const supportPanelOpen =
+    activePanel === 'support' || (activePanel === 'account' && activeTab === 'support');
 
   const initials =
     customer?.name
@@ -205,12 +208,19 @@ function CustomerHub({
   );
 
   useEffect(() => {
+    if (!supportPanelOpen) {
+      latestSupportMessageId.current = '';
+      return;
+    }
+
     const latestMessage = messages.at(-1);
-    if (!latestMessage || String(latestMessage._id) === latestSupportMessageId.current) return;
-    latestSupportMessageId.current = String(latestMessage._id);
     const thread = supportMessagesRef.current;
-    if (thread) thread.scrollTop = thread.scrollHeight;
-  }, [messages]);
+    if (!latestMessage || !thread || String(latestMessage._id) === latestSupportMessageId.current) return;
+    latestSupportMessageId.current = String(latestMessage._id);
+    window.requestAnimationFrame(() => {
+      if (supportMessagesRef.current === thread) thread.scrollTop = thread.scrollHeight;
+    });
+  }, [messages, supportPanelOpen]);
 
   const loadSession = useCallback(async () => {
     try {
@@ -492,10 +502,12 @@ function CustomerHub({
 
   const captureLocation = () => {
     setError('');
+    setSuccess('');
     if (!navigator.geolocation) {
       setError('Location services are not available in this browser.');
       return;
     }
+    setCapturingLocation(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setProfile((current) => ({
@@ -505,16 +517,18 @@ function CustomerHub({
             longitude: Number(position.coords.longitude.toFixed(6)),
           },
         }));
-        setSuccess('Location captured. Save your profile to keep it.');
+        setSuccess('Live location captured. Save your profile to keep it.');
+        setCapturingLocation(false);
       },
       (locationError) => {
+        setCapturingLocation(false);
         setError(
           locationError.code === locationError.PERMISSION_DENIED
             ? 'Location access was declined. You can enter your delivery address manually.'
             : 'Your location could not be found. Please enter the address manually.',
         );
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
 
@@ -860,19 +874,20 @@ function CustomerHub({
           <button
             type="button"
             onClick={captureLocation}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 py-3 text-xs font-semibold transition hover:border-[#c8ad74]"
+            disabled={busy || capturingLocation}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 py-3 text-xs font-semibold transition hover:border-[#c8ad74] disabled:cursor-wait disabled:opacity-60"
           >
-            <Crosshair size={15} /> {profile.location ? 'Update saved location' : 'Use my current location'}
+            <Crosshair size={15} /> {capturingLocation ? 'Finding live location…' : 'Update live location'}
           </button>
         </div>
         {profile.location && (
           <p className="text-[10px] text-[#8c6e3b] dark:text-[#e5d2ac] sm:col-span-2">
-            Location captured: {profile.location.latitude}, {profile.location.longitude}
+            Live location captured: {profile.location.latitude}, {profile.location.longitude}. Save your profile to keep it.
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
           <button
-            disabled={busy}
+            disabled={busy || capturingLocation}
             type="submit"
             className="inline-flex items-center gap-2 rounded-xl bg-[#1a1916] px-5 py-3 text-xs font-bold text-[#fbf8f1] transition hover:bg-[#38342d] disabled:opacity-60"
           >
