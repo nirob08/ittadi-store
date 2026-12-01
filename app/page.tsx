@@ -114,6 +114,8 @@ export default function Home() {
   const searchAreaRef = useRef<HTMLDivElement>(null);
   const categoryRailRef = useRef<HTMLDivElement>(null);
   const categoryPauseUntilRef = useRef(0);
+  const benefitRailRef = useRef<HTMLDivElement>(null);
+  const benefitPauseUntilRef = useRef(0);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -335,6 +337,35 @@ export default function Home() {
 
     return () => window.clearInterval(timer);
   }, [categoryCards.length]);
+
+  useEffect(() => {
+    const rail = benefitRailRef.current;
+    if (!rail || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      if (
+        document.visibilityState !== 'visible' ||
+        Date.now() < benefitPauseUntilRef.current ||
+        rail.matches(':hover, :focus-within')
+      ) {
+        return;
+      }
+
+      const firstSlide = rail.querySelector<HTMLElement>('[data-benefit-slide]');
+      const step =
+        (firstSlide?.getBoundingClientRect().width ?? 0) +
+        (Number.parseFloat(window.getComputedStyle(rail).columnGap) || 0);
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (step <= 0 || maxScroll <= 2) return;
+
+      rail.scrollTo({
+        left: rail.scrollLeft >= maxScroll - 2 ? 0 : Math.min(rail.scrollLeft + step, maxScroll),
+        behavior: 'smooth',
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   const cartItems = products.filter((product) => cart[product._id]);
   const cartCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
@@ -1247,7 +1278,7 @@ export default function Home() {
           aria-labelledby="about-title"
           className="w-full border-t border-[var(--border-subtle)] px-4 py-8 sm:px-10 sm:py-10 lg:px-14"
         >
-          <div className="mx-auto w-full max-w-[1480px]">
+          <div className="mx-auto w-full max-w-[1680px]">
             <div className="mb-4">
               <span className="section-eyebrow text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--text-muted)]">
                 The Ittadi Promise
@@ -1256,8 +1287,16 @@ export default function Home() {
                 Thoughtful details, from selection to delivery.
               </h2>
             </div>
-            <div className="feature-strip footer-benefit-rail flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:p-4">
-              <article className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+            <div
+              ref={benefitRailRef}
+              role="region"
+              aria-label="The Ittadi Promise"
+              onPointerDown={() => {
+                benefitPauseUntilRef.current = Date.now() + 8000;
+              }}
+              className="feature-strip footer-benefit-rail flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-4 lg:grid-cols-4"
+            >
+              <article data-benefit-slide className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
                   <Truck size={18} strokeWidth={1.8} />
                 </div>
@@ -1270,7 +1309,7 @@ export default function Home() {
                   </p>
                 </div>
               </article>
-              <article className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+              <article data-benefit-slide className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
                   <ShieldCheck size={18} strokeWidth={1.8} />
                 </div>
@@ -1283,7 +1322,7 @@ export default function Home() {
                   </p>
                 </div>
               </article>
-              <article className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+              <article data-benefit-slide className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
                   <Headphones size={18} strokeWidth={1.8} />
                 </div>
@@ -1293,6 +1332,19 @@ export default function Home() {
                   </h3>
                   <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
                     Direct assistance for orders, gifting, and tracking.
+                  </p>
+                </div>
+              </article>
+              <article data-benefit-slide className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
+                  <ShoppingBag size={18} strokeWidth={1.8} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.16em]">
+                    Easy Ordering
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                    Find your favourite pieces and order in just a few simple steps.
                   </p>
                 </div>
               </article>

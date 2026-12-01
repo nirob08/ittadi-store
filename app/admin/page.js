@@ -1122,11 +1122,15 @@ export default function AdminPanel() {
                   ].filter(Boolean).join(', ') || 'No saved address'}
                 </p>
                 {Number.isFinite(customerDetail.customer.location?.latitude) && Number.isFinite(customerDetail.customer.location?.longitude) && (
-                  <p className="sm:col-span-2">
-                    <a className="inline-flex items-center gap-1 font-semibold text-[#8c6e3b] underline" href={`https://maps.google.com/?q=${customerDetail.customer.location.latitude},${customerDetail.customer.location.longitude}`} target="_blank" rel="noreferrer">
-                      <MapPin size={13} /> View saved customer location
+                  <div className="sm:col-span-2 rounded-xl border border-[#e9e6df] bg-white/70 p-3">
+                    <p className="font-semibold text-slate-600">Live location</p>
+                    <p className="mt-1 break-all font-mono text-[11px] text-slate-500">
+                      Latitude: {customerDetail.customer.location.latitude}, Longitude: {customerDetail.customer.location.longitude}
+                    </p>
+                    <a className="mt-2 inline-flex items-center gap-1 font-semibold text-[#8c6e3b] underline" href={`https://maps.google.com/?q=${customerDetail.customer.location.latitude},${customerDetail.customer.location.longitude}`} target="_blank" rel="noreferrer">
+                      <MapPin size={13} /> Open map pin
                     </a>
-                  </p>
+                  </div>
                 )}
               </div>
               <div className="mt-6 flex items-center justify-between gap-3">

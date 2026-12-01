@@ -517,7 +517,7 @@ function CustomerHub({
             longitude: Number(position.coords.longitude.toFixed(6)),
           },
         }));
-        setSuccess('Live location captured. Save your profile to keep it.');
+        setSuccess('GPS coordinates captured. Enter your delivery address manually, then save your profile.');
         setCapturingLocation(false);
       },
       (locationError) => {
@@ -881,9 +881,15 @@ function CustomerHub({
           </button>
         </div>
         {profile.location && (
-          <p className="text-[10px] text-[#8c6e3b] dark:text-[#e5d2ac] sm:col-span-2">
-            Live location captured: {profile.location.latitude}, {profile.location.longitude}. Save your profile to keep it.
-          </p>
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)]/60 p-3 sm:col-span-2">
+            <p className="text-xs font-semibold text-[var(--text-primary)]">Live location</p>
+            <p className="mt-1 break-all font-mono text-[11px] text-[#8c6e3b] dark:text-[#e5d2ac]">
+              Latitude: {profile.location.latitude}, Longitude: {profile.location.longitude}
+            </p>
+            <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+              GPS coordinates do not fill your street address, area or district. Save details to make this location visible in admin.
+            </p>
+          </div>
         )}
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
           <button
