@@ -7,7 +7,10 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   ArrowUpRight,
+  Bell,
   Check,
+  ChevronLeft,
+  ChevronRight,
   CircleUserRound,
   Headphones,
   Mail,
@@ -24,7 +27,7 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import CustomerHub from '@/app/components/customer-hub';
+import CustomerHub, { OPEN_NOTIFICATIONS_EVENT } from '@/app/components/customer-hub';
 import ThemeToggle from '@/app/components/theme-toggle';
 import { sampleProducts as sampleProductData } from '@/lib/sample-products';
 
@@ -54,7 +57,7 @@ const sampleProducts: Product[] = sampleProductData.map((product, index) => ({
   reviewCount: 0,
 }));
 
-const categories = [
+const curatedCategoryOrder = [
   'Aesthetic Light',
   'Artificial Flower',
   'Indoor Planters',
@@ -90,6 +93,7 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [category, setCategory] = useState('All');
+  const [featuredIndex, setFeaturedIndex] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [productError, setProductError] = useState('');
@@ -108,6 +112,8 @@ export default function Home() {
   >(null);
   const logoLastClick = useRef(0);
   const searchAreaRef = useRef<HTMLDivElement>(null);
+  const categoryRailRef = useRef<HTMLDivElement>(null);
+  const categoryPauseUntilRef = useRef(0);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -248,10 +254,17 @@ export default function Home() {
     });
   }, [category, displayProducts, normalizedSearch]);
 
-  const availableCategories = useMemo(
-    () => Array.from(new Set([...categories, ...displayProducts.map((product) => product.category)])),
-    [displayProducts],
-  );
+  const availableCategories = useMemo(() => {
+    const available = new Set(
+      displayProducts.map((product) => product.category).filter(Boolean),
+    );
+    return [
+      ...curatedCategoryOrder.filter((name) => available.has(name)),
+      ...Array.from(available)
+        .filter((name) => !curatedCategoryOrder.includes(name))
+        .sort((left, right) => left.localeCompare(right)),
+    ];
+  }, [displayProducts]);
 
   const categoryCards = useMemo(() => {
     return availableCategories.map((catName) => {
@@ -264,13 +277,96 @@ export default function Home() {
     });
   }, [availableCategories, displayProducts]);
 
-  const featuredLead = displayProducts[0];
+  const featuredProducts = useMemo(
+    () => displayProducts.filter((product) => product.image).slice(0, 5),
+    [displayProducts],
+  );
+  const featuredLead =
+    featuredProducts[featuredIndex % Math.max(featuredProducts.length, 1)] ?? displayProducts[0];
+
+  useEffect(() => {
+    if (
+      featuredProducts.length < 2 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setFeaturedIndex((current) => (current + 1) % featuredProducts.length);
+    }, 5200);
+
+    return () => window.clearInterval(timer);
+  }, [featuredProducts.length]);
+
+  useEffect(() => {
+    const rail = categoryRailRef.current;
+    if (
+      !rail ||
+      categoryCards.length < 2 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (
+        document.visibilityState !== 'visible' ||
+        Date.now() < categoryPauseUntilRef.current ||
+        rail.matches(':hover, :focus-within')
+      ) {
+        return;
+      }
+
+      const firstSlide = rail.querySelector<HTMLElement>('[data-category-slide]');
+      const step =
+        (firstSlide?.getBoundingClientRect().width ?? 0) +
+        (Number.parseFloat(window.getComputedStyle(rail).columnGap) || 0);
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (step <= 0 || maxScroll <= 2) return;
+
+      const atEnd = rail.scrollLeft >= maxScroll - 2;
+      rail.scrollTo({
+        left: atEnd ? 0 : Math.min(rail.scrollLeft + step, maxScroll),
+        behavior: 'smooth',
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [categoryCards.length]);
+
   const cartItems = products.filter((product) => cart[product._id]);
   const cartCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
   const cartTotal = cartItems.reduce(
     (total, product) => total + product.price * cart[product._id],
     0,
   );
+
+  const scrollCategoryRail = (direction: -1 | 1) => {
+    const rail = categoryRailRef.current;
+    const firstSlide = rail?.querySelector<HTMLElement>('[data-category-slide]');
+    if (!rail || !firstSlide) return;
+
+    const step =
+      firstSlide.getBoundingClientRect().width +
+      (Number.parseFloat(window.getComputedStyle(rail).columnGap) || 0);
+    const maxScroll = rail.scrollWidth - rail.clientWidth;
+    if (maxScroll <= 2) return;
+
+    const nextPosition = rail.scrollLeft + step * direction;
+    rail.scrollTo({
+      left: direction > 0
+        ? rail.scrollLeft >= maxScroll - 2
+          ? 0
+          : Math.min(nextPosition, maxScroll)
+        : rail.scrollLeft <= 2
+          ? maxScroll
+          : Math.max(nextPosition, 0),
+      behavior: 'smooth',
+    });
+    categoryPauseUntilRef.current = Date.now() + 8000;
+  };
 
   const updateCart = (productId: string, change: number) => {
     setCart((current) => {
@@ -543,6 +639,16 @@ export default function Home() {
               </span>
             </Link>
 
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_NOTIFICATIONS_EVENT))}
+              aria-label="Open product notifications"
+              title="Notifications"
+              className="glass-control flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition hover:border-[#c9b07a] sm:h-10 sm:w-10"
+            >
+              <Bell size={16} className="text-[#c9b07a]" />
+            </button>
+
             <ThemeToggle />
 
             <button
@@ -685,9 +791,10 @@ export default function Home() {
                 <div className="relative h-full min-h-[196px] overflow-hidden bg-[#302c24] sm:min-h-[240px]">
                   {featuredLead?.image ? (
                     <img
+                      key={featuredLead._id}
                       src={featuredLead.image}
                       alt={featuredLead.name}
-                      className="h-full w-full object-cover"
+                      className="hero-feature-image h-full w-full object-cover"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center p-4 text-center font-serif italic text-lg text-[#e5d2ac]">
@@ -695,6 +802,22 @@ export default function Home() {
                     </div>
                   )}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#201e1a]/60 via-transparent to-transparent" />
+                  {featuredProducts.length > 1 && (
+                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full border border-white/15 bg-[#201e1a]/65 px-1.5 py-1 backdrop-blur-md" role="group" aria-label="Featured products">
+                      {featuredProducts.map((product, index) => (
+                        <button
+                          key={product._id}
+                          type="button"
+                          aria-label={`Show featured item ${index + 1}`}
+                          aria-pressed={featuredIndex === index}
+                          onClick={() => setFeaturedIndex(index)}
+                          className="flex h-5 w-5 items-center justify-center"
+                        >
+                          <span className={`h-1.5 rounded-full transition-all duration-300 ${featuredIndex === index ? 'w-3.5 bg-[#e5d2ac]' : 'w-1.5 bg-white/55'}`} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -747,9 +870,10 @@ export default function Home() {
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.3rem] bg-[#2a2722]">
                   {featuredLead?.image ? (
                     <img
+                      key={featuredLead._id}
                       src={featuredLead.image}
                       alt={featuredLead.name}
-                      className="h-full w-full object-cover transition duration-700 hover:scale-[1.03]"
+                      className="hero-feature-image h-full w-full object-cover transition duration-700 hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center bg-[#2a2722] p-8 text-center">
@@ -788,13 +912,29 @@ export default function Home() {
                     )}
                   </div>
                 </div>
+                {featuredProducts.length > 1 && (
+                  <div className="mt-4 flex items-center justify-center gap-1.5" role="group" aria-label="Featured products">
+                    {featuredProducts.map((product, index) => (
+                      <button
+                        key={product._id}
+                        type="button"
+                        aria-label={`Show featured item ${index + 1}`}
+                        aria-pressed={featuredIndex === index}
+                        onClick={() => setFeaturedIndex(index)}
+                        className="flex h-8 w-8 items-center justify-center"
+                      >
+                        <span className={`h-1.5 rounded-full transition-all duration-300 ${featuredIndex === index ? 'w-5 bg-[#e5d2ac]' : 'w-1.5 bg-white/40 hover:bg-white/75'}`} />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </section>
 
-        {/* Category Showcase Grid */}
-        <section id="categories" className="w-full border-b border-[var(--border-subtle)] px-4 py-8 sm:px-10 sm:py-12 lg:px-14">
+        {/* Curated Category Rail */}
+        <section id="categories" className="w-full border-b border-[var(--border-subtle)] px-4 py-8 sm:px-10 sm:py-10 lg:px-14">
           <div className="flex items-center justify-between gap-4">
             <div>
               <span className="section-eyebrow text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--text-muted)]">
@@ -815,34 +955,68 @@ export default function Home() {
             )}
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 lg:gap-5">
-            {categoryCards.slice(0, 5).map((cat) => {
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)] sm:text-[11px]">
+              Explore the collection by edit
+            </p>
+            <div className="flex gap-1.5 sm:gap-2 lg:hidden">
+              <button
+                type="button"
+                onClick={() => scrollCategoryRail(-1)}
+                aria-label="Scroll categories left"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollCategoryRail(1)}
+                aria-label="Scroll categories right"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={categoryRailRef}
+            role="region"
+            aria-label="Browse product categories"
+            onPointerDown={() => {
+              categoryPauseUntilRef.current = Date.now() + 8000;
+            }}
+            className="category-rail mx-auto mt-2 flex w-full max-w-[1080px] gap-3 overflow-x-auto pb-2 sm:gap-4"
+          >
+            {categoryCards.map((cat) => {
               const active = category === cat.name;
               return (
                 <button
                   key={cat.name}
                   type="button"
+                  data-category-slide
                   onClick={() => setCategory(active ? 'All' : cat.name)}
                   aria-pressed={active}
-                  className={`category-pill group flex flex-col items-center rounded-2xl border p-2.5 text-center transition sm:p-3.5 ${
+                  aria-label={`${cat.name}, ${cat.count} ${cat.count === 1 ? 'item' : 'items'}`}
+                  className={`category-pill group w-[122px] shrink-0 snap-start rounded-2xl border p-2 text-center transition duration-300 hover:-translate-y-1 sm:w-[146px] sm:p-2.5 lg:w-[176px] ${
                     active
                       ? 'border-[#1a1916] bg-[#1a1916] text-[#fbf8f1] shadow-md'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#c9b07a]'
                   }`}
                 >
-                  <div className="product-image-frame aspect-square w-full overflow-hidden rounded-xl">
+                  <div className="product-image-frame aspect-[4/3] w-full overflow-hidden rounded-xl">
                     <img
                       src={cat.image}
                       alt={cat.name}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                     />
                   </div>
-                  <span className="mt-2.5 line-clamp-1 text-xs font-semibold tracking-tight">
+                  <span className="mt-2 flex min-h-8 items-center justify-center line-clamp-2 text-[11px] font-semibold leading-4 tracking-tight sm:text-xs">
                     {cat.name}
                   </span>
                   <span
-                    className={`mt-0.5 text-[10px] ${
+                    className={`text-[9px] uppercase tracking-[0.12em] sm:text-[10px] ${
                       active ? 'text-[#e5d2ac]' : 'text-[var(--text-muted)]'
                     }`}
                   >
@@ -851,53 +1025,6 @@ export default function Home() {
                 </button>
               );
             })}
-          </div>
-        </section>
-
-        {/* Promise / Delivery Strip */}
-        <section id="about" className="w-full border-b border-[var(--border-subtle)] px-4 py-6 sm:px-10 sm:py-9 lg:px-14">
-          <div className="feature-strip grid w-full grid-cols-1 gap-4 p-4 sm:grid-cols-3 sm:gap-6 sm:p-6">
-            <div className="flex items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
-                <Truck size={18} strokeWidth={1.8} />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                  Nationwide Delivery
-                </h2>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
-                  Carefully packed and dispatched across Bangladesh.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
-                <ShieldCheck size={18} strokeWidth={1.8} />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                  Considered Selection
-                </h2>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
-                  Checked for finish, warmth, and everyday utility.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
-                <Headphones size={18} strokeWidth={1.8} />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                  Personal Support
-                </h2>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
-                  Direct assistance for orders, gifting, and tracking.
-                </p>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -1165,6 +1292,64 @@ export default function Home() {
               })}
             </div>
           )}
+        </section>
+
+        <section
+          id="about"
+          aria-labelledby="about-title"
+          className="w-full border-t border-[var(--border-subtle)] px-4 py-8 sm:px-10 sm:py-10 lg:px-14"
+        >
+          <div className="mx-auto w-full max-w-[1480px]">
+            <div className="mb-4">
+              <span className="section-eyebrow text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--text-muted)]">
+                The Ittadi Promise
+              </span>
+              <h2 id="about-title" className="mt-1 font-serif text-xl font-normal sm:text-2xl">
+                Thoughtful details, from selection to delivery.
+              </h2>
+            </div>
+            <div className="feature-strip footer-benefit-rail flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:p-4">
+              <article className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
+                  <Truck size={18} strokeWidth={1.8} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.16em]">
+                    Nationwide Delivery
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                    Carefully packed and dispatched across Bangladesh.
+                  </p>
+                </div>
+              </article>
+              <article className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
+                  <ShieldCheck size={18} strokeWidth={1.8} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.16em]">
+                    Considered Selection
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                    Checked for finish, warmth, and everyday utility.
+                  </p>
+                </div>
+              </article>
+              <article className="flex min-w-[84%] snap-start items-start gap-3.5 rounded-2xl bg-[var(--bg-surface-soft)]/70 p-3.5 sm:min-w-0 sm:p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c9b07a]/35 bg-[#c9b07a]/12 text-[#8c6e3b] dark:text-[#e5d2ac]">
+                  <Headphones size={18} strokeWidth={1.8} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.16em]">
+                    Personal Support
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                    Direct assistance for orders, gifting, and tracking.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
         </section>
       </main>
 

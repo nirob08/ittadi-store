@@ -12,7 +12,6 @@ import {
   CircleUserRound,
   Crosshair,
   LayoutDashboard,
-  LogIn,
   LogOut,
   MapPin,
   MessageCircle,
@@ -90,6 +89,7 @@ type PaymentOptions = {
 
 const emptyAddress: Address = { street: '', area: '', district: '', postalCode: '' };
 const CART_CHANGE_EVENT = 'ittadi-cart-change';
+export const OPEN_NOTIFICATIONS_EVENT = 'ittadi-open-notifications';
 const defaultPaymentOptions: PaymentOptions = {
   sslcommerzEnabled: false,
   walletNumbers: { bkash: '01830287623', nagad: '01830287623' },
@@ -169,6 +169,7 @@ function CustomerHub({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showQuickActions, setShowQuickActions] = useState(true);
 
   const activePanel = accountPage ? 'account' : checkoutItems ? 'account' : panel;
   const activeTab: Tab = checkoutItems ? 'checkout' : tab;
@@ -200,6 +201,23 @@ function CustomerHub({
     () => orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0),
     [orders],
   );
+
+  useEffect(() => {
+    const sections = document.querySelectorAll('#categories, #about, #contact');
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const visibleSections = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleSections.add(entry.target);
+        else visibleSections.delete(entry.target);
+      });
+      setShowQuickActions(visibleSections.size === 0);
+    }, { threshold: 0.01 });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   const loadSession = useCallback(async () => {
     try {
@@ -409,6 +427,12 @@ function CustomerHub({
     },
     [loadMessages, loadNotifications, loadSession],
   );
+
+  useEffect(() => {
+    const handleOpenNotifications = () => showPanel('notifications');
+    window.addEventListener(OPEN_NOTIFICATIONS_EVENT, handleOpenNotifications);
+    return () => window.removeEventListener(OPEN_NOTIFICATIONS_EVENT, handleOpenNotifications);
+  }, [showPanel]);
 
   const handleAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -977,16 +1001,8 @@ function CustomerHub({
 
   return (
     <>
-      {!accountPage && (
+      {!accountPage && showQuickActions && (
         <div className="customer-actions fixed bottom-4 right-4 z-40 flex flex-col gap-2.5 sm:bottom-6 sm:right-6">
-          <button
-            type="button"
-            onClick={() => showPanel('notifications')}
-            aria-label="Open product notifications"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/35 bg-[#d49a54] text-white shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#bd8240]"
-          >
-            <Bell size={19} />
-          </button>
           <button
             type="button"
             onClick={() => showPanel('support')}
@@ -995,15 +1011,6 @@ function CustomerHub({
           >
             <MessageCircle size={19} />
           </button>
-          <Link
-            href="/account"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={customer ? 'Open customer profile' : 'Sign in or register'}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5d2ac]/25 bg-[#1a1916] text-[#fbf8f1] shadow-[0_10px_25px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#201e1a]"
-          >
-            {customer ? <CircleUserRound size={19} /> : <LogIn size={19} />}
-          </Link>
         </div>
       )}
 
